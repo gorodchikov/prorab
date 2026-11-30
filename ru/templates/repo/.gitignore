@@ -1,0 +1,68 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Логи, локальные базы, артефакты ревью
+*.log
+review.log
+*.db
+*.sqlite3
+
+# Секреты — только пути к ним, сами файлы никогда
+.env
+.env.*
+.env-*
+.env_*
+*.env
+*.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.dist
+!*.env.example
+!*.env.sample
+!*.env.template
+!*.env.dist
+.envrc
+*.pem
+*.key
+secrets/
+.secrets
+.secrets/
+# Ещё имена файлов с секретами: хранилища ключей, учётные данные менеджеров пакетов и облаков, закрытые ключи, состояние Terraform; те же имена закрыты для чтения автоматическому ревьюеру. Строку можно убрать, если проект и правда коммитит такой файл (например, .npmrc без токенов): ревьюер такой файл всё равно не видит, поэтому ревью диффа с ним будет только частичным. `secrets.yml`/`secrets.yaml` ловят и `templates/secrets.yaml` Helm-чарта, а `*.env.*` — `jest.env.js`: такой файл переименуйте или уберите строку
+*.p12
+*.pfx
+*.jks
+*.keystore
+.npmrc
+.pypirc
+.netrc
+.git-credentials
+credentials.json
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+*.ppk
+*.kdbx
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+.pgpass
+.htpasswd
+secrets.yml
+secrets.yaml
+
+# Инструменты, которые скачиваются сами
+tools/gitleaks/
+
+# Локальные настройки агентов (общие .claude/settings.json коммитятся)
+.claude/settings.local.json

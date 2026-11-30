@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prorab — diagrams</title>
+<style>
+:root {
+  --bg: #f7f7f5; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #d9d8d2;
+  --owner: #fff1d6; --owner-s: #c9952b; --coord: #e3ecff; --coord-s: #3d6fd6;
+  --exec: #e4f5e8; --exec-s: #2f9a52; --rev: #f6e6f7; --rev-s: #a34aa8;
+  --ws: #f1f0ea; --ws-s: #9a988c; --bad: #c8463d; --ok: #2f9a52; --arrow: #55544e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --card: #1f1f1d; --ink: #ecebe6; --muted: #a3a29b; --line: #3a3935;
+    --owner: #3a2f17; --owner-s: #d9a640; --coord: #1c2a47; --coord-s: #6f98ee;
+    --exec: #17321f; --exec-s: #4cc074; --rev: #3a1f3b; --rev-s: #cf7ad4;
+    --ws: #262622; --ws-s: #77756b; --bad: #e0675e; --ok: #4cc074; --arrow: #b8b7af;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 60px; }
+h1 { font-size: 28px; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 28px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 14px; margin-bottom: 22px; }
+h2 { font-size: 19px; margin: 0 0 6px; }
+p.note { color: var(--muted); margin: 6px 0 12px; font-size: 14px; }
+svg { width: 100%; height: auto; display: block; }
+svg text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg .t { font-size: 14px; font-weight: 600; }
+svg .s { font-size: 12px; fill: var(--muted); }
+svg .lbl { font-size: 12px; fill: var(--muted); }
+svg .owner { fill: var(--owner); stroke: var(--owner-s); }
+svg .coord { fill: var(--coord); stroke: var(--coord-s); }
+svg .exec { fill: var(--exec); stroke: var(--exec-s); }
+svg .rev { fill: var(--rev); stroke: var(--rev-s); }
+svg .ws { fill: var(--ws); stroke: var(--ws-s); }
+svg .box { stroke-width: 1.5; }
+svg .ar { stroke: var(--arrow); stroke-width: 1.6; fill: none; marker-end: url(#a); }
+svg .ar.bad { stroke: var(--bad); marker-end: url(#ab); }
+svg .ar.ok { stroke: var(--ok); marker-end: url(#ao); }
+svg .dash { stroke-dasharray: 5 4; }
+ul.k { margin: 8px 0 4px; padding-left: 20px; color: var(--muted); font-size: 14px; }
+footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Prorab — diagrams</h1>
+<p class="sub">The owner decides · the coordinator plans and checks · the executor writes · independent reviewers catch mistakes · everything is a file</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#77766f"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c8463d"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f9a52"/></marker>
+  </defs>
+</svg>
+
+<!-- 1. Roles and files -->
+<section>
+<h2>1. Who does what and how files move</h2>
+<p class="note">The owner pastes texts into sessions. Agents put results into the workspace. The coordinator reads the folder itself, and the dashboard notices signals by itself.</p>
+<svg viewBox="0 0 960 545" role="img" aria-label="Roles and files">
+  <rect class="box owner" x="380" y="16" width="200" height="58" rx="12"/>
+  <text class="t" x="480" y="41" text-anchor="middle">Owner</text>
+  <text class="s" x="480" y="60" text-anchor="middle">decides · starts · approves</text>
+
+  <rect class="box coord" x="370" y="150" width="220" height="70" rx="12"/>
+  <text class="t" x="480" y="178" text-anchor="middle">Coordinator</text>
+  <text class="s" x="480" y="197" text-anchor="middle">Claude chat · writes no code</text>
+  <text class="s" x="480" y="212" text-anchor="middle">tasks · checks · dashboard</text>
+
+  <rect class="box ws" x="24" y="100" width="268" height="186" rx="14" style="fill:none"/>
+  <text class="s" x="40" y="118">Agents</text>
+  <rect class="box exec" x="40" y="128" width="236" height="62" rx="12"/>
+  <text class="t" x="158" y="154" text-anchor="middle">Executor</text>
+  <text class="s" x="158" y="174" text-anchor="middle">pattern code · tests · labs · merge</text>
+  <rect class="box exec" x="40" y="206" width="236" height="62" rx="12"/>
+  <text class="t" x="158" y="232" text-anchor="middle">Strong model</text>
+  <text class="s" x="158" y="252" text-anchor="middle">designs · hard code · escalations</text>
+
+  <rect class="box ws" x="668" y="96" width="268" height="190" rx="14" style="fill:none"/>
+  <text class="s" x="684" y="114">Reviewers (read only)</text>
+  <rect class="box rev" x="684" y="122" width="236" height="46" rx="10"/>
+  <text class="t" x="802" y="142" text-anchor="middle">ai-review</text>
+  <text class="s" x="802" y="159" text-anchor="middle">every diff · clean context</text>
+  <rect class="box rev" x="684" y="176" width="236" height="46" rx="10"/>
+  <text class="t" x="802" y="196" text-anchor="middle">Second review</text>
+  <text class="s" x="802" y="213" text-anchor="middle">another family · high cost of error</text>
+  <rect class="box rev" x="684" y="230" width="236" height="46" rx="10"/>
+  <text class="t" x="802" y="250" text-anchor="middle">Critical review</text>
+  <text class="s" x="802" y="267" text-anchor="middle">expensive branches · blind to verdict</text>
+
+  <rect class="box ws" x="24" y="332" width="912" height="200" rx="14"/>
+  <text class="t" x="40" y="358">Workspace (no secrets)</text>
+  <rect class="box ws" x="40" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="99" y="396" text-anchor="middle">agents/next</text><text class="s" x="99" y="416" text-anchor="middle">tasks</text><text class="s" x="99" y="434" text-anchor="middle">written by</text><text class="s" x="99" y="450" text-anchor="middle">coordinator</text>
+  <rect class="box ws" x="166" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="225" y="396" text-anchor="middle">agents/outbox</text><text class="s" x="225" y="416" text-anchor="middle">signals</text><text class="s" x="225" y="434" text-anchor="middle">written by agents</text>
+  <rect class="box ws" x="292" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="351" y="396" text-anchor="middle">agents/handoff</text><text class="s" x="351" y="416" text-anchor="middle">STATE</text><text class="s" x="351" y="434" text-anchor="middle">handoff</text><text class="s" x="351" y="450" text-anchor="middle">between sessions</text>
+  <rect class="box ws" x="418" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="477" y="396" text-anchor="middle">agents/review</text><text class="s" x="477" y="416" text-anchor="middle">pack.md</text><text class="s" x="477" y="434" text-anchor="middle">branch.diff</text><text class="s" x="477" y="450" text-anchor="middle">verdict*.md</text>
+  <rect class="box ws" x="544" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="603" y="396" text-anchor="middle">reports</text><text class="s" x="603" y="416" text-anchor="middle">reports</text><text class="s" x="603" y="434" text-anchor="middle">5–7 line summary</text>
+  <rect class="box ws" x="670" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="729" y="396" text-anchor="middle">pult</text><text class="s" x="729" y="416" text-anchor="middle">cards</text><text class="s" x="729" y="434" text-anchor="middle">sessions · branches</text><text class="s" x="729" y="450" text-anchor="middle">localhost:8787</text>
+  <rect class="box ws" x="796" y="372" width="124" height="100" rx="8"/>
+  <text class="t" x="858" y="396" text-anchor="middle">coord</text><text class="s" x="858" y="416" text-anchor="middle">exchange</text><text class="s" x="858" y="434" text-anchor="middle">for coordinators</text>
+
+  <path class="ar" d="M455 74 L455 148"/><text class="lbl" x="447" y="115" text-anchor="end">«board», decisions</text>
+  <path class="ar" d="M505 148 L505 76"/><text class="lbl" x="513" y="115">status, cards</text>
+  <path class="ar" d="M380 45 C 270 45, 180 58, 158 98"/><text class="lbl" x="250" y="38">pastes the text</text>
+  <path class="ar" d="M580 45 C 690 45, 780 58, 802 94"/><text class="lbl" x="640" y="38">starts reviews</text>
+  <path class="ar" d="M292 268 L666 268"/><text class="lbl" x="480" y="261" text-anchor="middle">diff · review pack</text>
+  <path class="ar" d="M400 220 L400 302 L99 302 L99 370"/><text class="lbl" x="250" y="296" text-anchor="middle">task</text>
+  <path class="ar" d="M190 286 L218 370"/><text class="lbl" x="214" y="330">signal · STATE · report</text>
+  <path class="ar" d="M802 286 L490 370"/><text class="lbl" x="668" y="326">verdict</text>
+  <path class="ar dash" d="M590 330 L540 222"/><text class="lbl" x="572" y="300">reads the folder</text>
+  <path class="ar dash" d="M225 472 L225 492 L729 492 L729 474"/><text class="lbl" x="477" y="512" text-anchor="middle">the dashboard spots the signal → session «review»</text>
+</svg>
+</section>
+
+<!-- 2. Branch path -->
+<section>
+<h2>2. The branch path to main</h2>
+<p class="note">The same for every branch. Red — going back, green — moving on.</p>
+<svg viewBox="0 0 960 330" role="img" aria-label="Branch path">
+  <g>
+    <rect class="box coord" x="20" y="30" width="160" height="66" rx="10"/><text class="t" x="100" y="57" text-anchor="middle">1. Task</text><text class="s" x="100" y="77" text-anchor="middle">or design → OK</text>
+    <rect class="box exec" x="210" y="30" width="160" height="66" rx="10"/><text class="t" x="290" y="57" text-anchor="middle">2. Code + tests</text><text class="s" x="290" y="77" text-anchor="middle">branch from main · ×2</text>
+    <rect class="box exec" x="400" y="30" width="160" height="66" rx="10"/><text class="t" x="480" y="57" text-anchor="middle">3. Pre-review</text><text class="s" x="480" y="77" text-anchor="middle">subagent · free</text>
+    <rect class="box rev" x="590" y="30" width="160" height="66" rx="10"/><text class="t" x="670" y="57" text-anchor="middle">4. ai-review</text><text class="s" x="670" y="77" text-anchor="middle">≤3 per text · ≤8 total</text>
+    <rect class="box rev" x="780" y="30" width="160" height="66" rx="10"/><text class="t" x="860" y="57" text-anchor="middle">5. Second review</text><text class="s" x="860" y="77" text-anchor="middle">if the risk is high</text>
+
+    <rect class="box exec" x="780" y="200" width="160" height="66" rx="10"/><text class="t" x="860" y="227" text-anchor="middle">6. Lab</text><text class="s" x="860" y="247" text-anchor="middle">on the final code</text>
+    <rect class="box exec" x="590" y="200" width="160" height="66" rx="10"/><text class="t" x="670" y="227" text-anchor="middle">7. Rebase</text><text class="s" x="670" y="247" text-anchor="middle">onto fresh main · ×3</text>
+    <rect class="box owner" x="400" y="200" width="160" height="66" rx="10"/><text class="t" x="480" y="227" text-anchor="middle">8. Merge</text><text class="s" x="480" y="247" text-anchor="middle">on the owner's word</text>
+    <rect class="box coord" x="210" y="200" width="160" height="66" rx="10"/><text class="t" x="290" y="227" text-anchor="middle">9. Report + signal</text><text class="s" x="290" y="247" text-anchor="middle">the coordinator checks</text>
+    <rect class="box ws" x="20" y="200" width="160" height="66" rx="10"/><text class="t" x="100" y="227" text-anchor="middle">Roadmap</text><text class="s" x="100" y="247" text-anchor="middle">done items marked</text>
+  </g>
+  <path class="ar" d="M180 63 L208 63"/><path class="ar" d="M370 63 L398 63"/><path class="ar" d="M560 63 L588 63"/>
+  <path class="ar ok" d="M750 63 L778 63"/><text class="lbl" x="752" y="20">APPROVED</text>
+  <path class="ar ok" d="M860 96 L860 198"/><text class="lbl" x="868" y="150">no blockers</text>
+  <path class="ar" d="M780 233 L752 233"/><path class="ar" d="M590 233 L562 233"/><path class="ar" d="M400 233 L372 233"/><path class="ar" d="M210 233 L182 233"/>
+  <path class="ar bad" d="M650 96 C 620 150, 360 150, 300 98"/><text class="lbl" x="475" y="124" text-anchor="middle" style="fill:var(--bad)">REJECTED → fix ALL blockers, answer every note</text>
+  <path class="ar bad" d="M820 96 C 780 200, 380 200, 280 100"/><text class="lbl" x="550" y="190" text-anchor="middle" style="fill:var(--bad)">second-review blockers → fixes → ai-review</text>
+  <path class="ar bad dash" d="M840 266 C 800 312, 330 312, 290 270"/><text class="lbl" x="470" y="318" style="fill:var(--bad)">lab fail → fixes (and review again)</text>
+</svg>
+<ul class="k">
+  <li>Nothing reaches main without <b>[APPROVED]</b>; there is no "merge as is". Nits after APPROVED go to the report; the coordinator carries them into the backlog.</li>
+  <li>From the executor's second REJECTED on — a stop after each and the coordinator's decision: escalation (STATE file → strong-model session → fixes for the blockers → ai-review again) or the next round.</li>
+  <li>Code removal — a separate commit with an archive tag; don't touch rollback code for old installations.</li>
+</ul>
+</section>
+
+<!-- 3. The coordinator loop -->
+<section>
+<h2>3. The coordinator loop</h2>
+<p class="note">The coordinator doesn't poll or wake up by itself. Every turn starts with the owner's word.</p>
+<svg viewBox="0 0 960 400" role="img" aria-label="Coordinator loop">
+  <rect class="box owner" x="380" y="14" width="200" height="56" rx="12"/><text class="t" x="480" y="38" text-anchor="middle">«board» / «done»</text><text class="s" x="480" y="57" text-anchor="middle">the owner writes in the chat</text>
+  <rect class="box coord" x="680" y="80" width="230" height="56" rx="12"/><text class="t" x="795" y="104" text-anchor="middle">Signal → report</text><text class="s" x="795" y="123" text-anchor="middle">summary and relevant sections</text>
+  <rect class="box coord" x="700" y="190" width="230" height="56" rx="12"/><text class="t" x="815" y="214" text-anchor="middle">Check against code</text><text class="s" x="815" y="233" text-anchor="middle">don't trust the description</text>
+  <rect class="box coord" x="610" y="300" width="230" height="56" rx="12"/><text class="t" x="725" y="324" text-anchor="middle">Decisions</text><text class="s" x="725" y="343" text-anchor="middle">into STATE / design / roadmap</text>
+  <rect class="box coord" x="310" y="320" width="230" height="56" rx="12"/><text class="t" x="425" y="344" text-anchor="middle">Dashboard updated</text><text class="s" x="425" y="363" text-anchor="middle">cards · sessions · log</text>
+  <rect class="box owner" x="40" y="250" width="230" height="56" rx="12"/><text class="t" x="155" y="274" text-anchor="middle">Owner: «Sent»</text><text class="s" x="155" y="293" text-anchor="middle">pastes the text into a session</text>
+  <rect class="box exec" x="30" y="120" width="230" height="56" rx="12"/><text class="t" x="145" y="144" text-anchor="middle">Agent works</text><text class="s" x="145" y="163" text-anchor="middle">report + signal in outbox</text>
+  <rect class="box ws" x="300" y="150" width="360" height="96" rx="12"/>
+  <text class="t" x="480" y="176" text-anchor="middle">Reply to the owner</text>
+  <text class="s" x="480" y="196" text-anchor="middle">visual status · file links</text>
+  <text class="s" x="480" y="213" text-anchor="middle">decisions with a recommendation → «accepted»</text>
+  <text class="s" x="480" y="230" text-anchor="middle">"Needed from the owner" in plain words</text>
+  <path class="ar" d="M580 42 C 660 42, 740 50, 780 78"/>
+  <path class="ar" d="M800 136 L812 188"/>
+  <path class="ar" d="M800 246 L760 298"/>
+  <path class="ar" d="M610 330 L542 342"/>
+  <path class="ar" d="M310 345 C 230 345, 180 330, 165 308"/>
+  <path class="ar" d="M150 250 L148 178"/>
+  <path class="ar" d="M170 120 C 230 50, 300 42, 378 42"/>
+  <path class="ar dash" d="M425 320 L450 248"/>
+</svg>
+<ul class="k">
+  <li>One text per session at a time. Every text starts with "Session name: …"; a running session gets a self-check marker.</li>
+  <li>A chat's context is finite: a coordinator handoff once a day or at the end of a long chat.</li>
+</ul>
+</section>
+
+<!-- 4. Several coordinators -->
+<section>
+<h2>4. Several projects — several coordinators</h2>
+<p class="note">Chats can't write to each other directly: they talk through files in <code>coord/</code> and share one dashboard by project letters.</p>
+<svg viewBox="0 0 960 310" role="img" aria-label="Several coordinators">
+  <rect class="box coord" x="40" y="30" width="220" height="60" rx="12"/><text class="t" x="150" y="56" text-anchor="middle">Coordinator A</text><text class="s" x="150" y="75" text-anchor="middle">main · keeps shared.md</text>
+  <rect class="box coord" x="40" y="120" width="220" height="60" rx="12"/><text class="t" x="150" y="146" text-anchor="middle">Coordinator B</text><text class="s" x="150" y="165" text-anchor="middle">own project</text>
+  <rect class="box coord" x="40" y="210" width="220" height="60" rx="12"/><text class="t" x="150" y="236" text-anchor="middle">Coordinator C</text><text class="s" x="150" y="255" text-anchor="middle">own project</text>
+  <rect class="box ws" x="360" y="24" width="300" height="268" rx="14"/>
+  <text class="t" x="380" y="52">coord/</text>
+  <rect class="box ws" x="380" y="66" width="260" height="54" rx="8"/><text class="t" x="510" y="89" text-anchor="middle">shared.md</text><text class="s" x="510" y="108" text-anchor="middle">budgets · shared resources · rules</text>
+  <rect class="box ws" x="380" y="132" width="260" height="54" rx="8"/><text class="t" x="510" y="155" text-anchor="middle">status/&lt;project&gt;.md</text><text class="s" x="510" y="174" text-anchor="middle">what I hold · what I need · «Read»</text>
+  <rect class="box ws" x="380" y="198" width="260" height="78" rx="8"/><text class="t" x="510" y="222" text-anchor="middle">to-&lt;project&gt;/</text><text class="s" x="510" y="243" text-anchor="middle">inbox: one file — one message</text><text class="s" x="510" y="261" text-anchor="middle">reply — a new file to the sender</text>
+  <rect class="box ws" x="740" y="60" width="190" height="180" rx="12"/>
+  <text class="t" x="835" y="88" text-anchor="middle">Shared dashboard</text>
+  <text class="s" x="835" y="112" text-anchor="middle">id: project letter</text>
+  <text class="s" x="835" y="130" text-anchor="middle">+ type letter + number</text>
+  <text class="s" x="835" y="156" text-anchor="middle">aa001 · ag01 · as01</text>
+  <text class="s" x="835" y="174" text-anchor="middle">ba001 · bg01 · bs01</text>
+  <text class="s" x="835" y="200" text-anchor="middle">don't touch others' records</text>
+  <path class="ar" d="M260 60 L378 92"/><path class="ar" d="M260 150 L378 160"/><path class="ar" d="M260 240 L378 228"/>
+  <path class="ar dash" d="M660 150 L738 150"/><text class="lbl" x="699" y="142" text-anchor="middle">letters</text>
+</svg>
+</section>
+
+<footer>Prorab · diagrams without external dependencies · details — METHOD.md and docs/</footer>
+</div>
+</body>
+</html>

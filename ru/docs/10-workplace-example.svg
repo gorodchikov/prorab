@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 810" width="1100" height="810" role="img" aria-labelledby="ttl">
+<title id="ttl">Пример рабочего места автора</title>
+<style>
+  .bg{fill:#ffffff}
+  .band{fill:#f3f6f4;stroke:#d5ddd8;stroke-width:1}
+  .box{fill:#ffffff;stroke:#9aa5b1;stroke-width:1.2}
+  .vm{fill:#ffffff;stroke:#2e9b57;stroke-width:2}
+  .pane{fill:#eef2f0;stroke:#b7c2bc;stroke-width:1}
+  .t{fill:#151b22;font-family:'Segoe UI',-apple-system,'Helvetica Neue',Arial,sans-serif;font-size:13px}
+  .h{font-weight:600;font-size:14px}
+  .title{font-weight:600;font-size:20px}
+  .bandlabel{fill:#4a5560;font-weight:600;font-size:13px;letter-spacing:.02em;paint-order:stroke;stroke:#f3f6f4;stroke-width:6px;stroke-linejoin:round}
+  .s{fill:#4a5560;font-size:12px}
+  .ln{fill:none;stroke:#6b7682;stroke-width:1.4}
+  .dash{stroke-dasharray:5 4}
+  .ar{fill:#6b7682}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#151b22}
+    .band{fill:#1c242d;stroke:#2f3a45}
+    .box,.vm{fill:#222c36}
+    .box{stroke:#5a6875}
+    .vm{stroke:#3fb36d}
+    .pane{fill:#2a3540;stroke:#4a5866}
+    .t{fill:#e6eaee}
+    .bandlabel,.s{fill:#a9b4bf}
+    .bandlabel{stroke:#1c242d}
+    .ln{stroke:#8a96a3}
+    .ar{fill:#8a96a3}
+  }
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ar" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1100" height="810" rx="0"/>
+<text class="t title" x="550" y="34" text-anchor="middle">Пример рабочего места автора</text>
+<rect class="band" x="20" y="52" width="1060" height="116" rx="14"/>
+<text class="t bandlabel" x="36" y="74" text-anchor="start">Облако</text>
+<rect class="box" x="40" y="86" width="380" height="72" rx="8"/>
+<text class="t h" x="230" y="110" text-anchor="middle">Claude</text>
+<text class="t" x="230" y="130" text-anchor="middle">чаты, Code, ai-review,</text>
+<text class="t" x="230" y="148" text-anchor="middle">независимое ревью</text>
+<rect class="box" x="460" y="86" width="300" height="72" rx="8"/>
+<text class="t h" x="610" y="110" text-anchor="middle">Devin</text>
+<text class="t" x="610" y="130" text-anchor="middle">код, лабы, второе ревью</text>
+<rect class="box" x="800" y="86" width="260" height="72" rx="8"/>
+<text class="t h" x="930" y="110" text-anchor="middle">GitHub</text>
+<text class="t" x="930" y="130" text-anchor="middle">push — только владелец</text>
+<rect class="band" x="20" y="204" width="1060" height="316" rx="14"/>
+<path class="ln" d="M150 240 L150 160" marker-end="url(#a)"/>
+<path class="ln" d="M820 240 L820 186 L330 186 L330 160" marker-end="url(#a)"/>
+<path class="ln" d="M610 186 L610 160" marker-end="url(#a)"/>
+<path class="ln dash" d="M980 240 L980 160" marker-end="url(#a)"/>
+<text class="t s" x="974" y="202" text-anchor="end">публикует владелец</text>
+<text class="t bandlabel" x="36" y="226" text-anchor="start">Сервер — два хоста Proxmox · любая ВМ переезжает между ними на ходу</text>
+<rect class="vm" x="40" y="240" width="300" height="124" rx="8"/>
+<text class="t h" x="190" y="264" text-anchor="middle">ВМ координатора</text>
+<text class="t" x="190" y="284" text-anchor="middle">чаты координаторов (приложение Claude)</text>
+<text class="t" x="190" y="302" text-anchor="middle">пульт</text>
+<rect class="vm" x="760" y="240" width="300" height="124" rx="8"/>
+<text class="t h" x="910" y="264" text-anchor="middle">ВМ исполнителей</text>
+<text class="t" x="910" y="284" text-anchor="middle">рабочая папка, hub</text>
+<text class="t" x="910" y="302" text-anchor="middle">Devin, Claude Code, ai-review</text>
+<text class="t" x="910" y="320" text-anchor="middle">локальные клоны и worktree</text>
+<text class="t" x="910" y="338" text-anchor="middle">ключи SSH — только на её диске</text>
+<path class="ln" d="M758 304 L342 304" marker-end="url(#a)"/>
+<text class="t" x="550" y="294" text-anchor="middle">рабочая папка по сети</text>
+<text class="t s" x="550" y="324" text-anchor="middle">пульт — ссылка на общую папку</text>
+<text class="t s" x="550" y="342" text-anchor="middle">чаты — сетевой диск с буквой</text>
+<rect class="box" x="400" y="398" width="300" height="50" rx="8"/>
+<text class="t h" x="550" y="418" text-anchor="middle">ВМ-роутер лаб</text>
+<text class="t s" x="550" y="437" text-anchor="middle">белый список · выход в интернет</text>
+<rect class="box" x="400" y="466" width="300" height="46" rx="8"/>
+<text class="t h" x="550" y="485" text-anchor="middle">Сеть лаб (VLAN)</text>
+<text class="t s" x="550" y="503" text-anchor="middle">одноразовые лабы · шаблоны</text>
+<path class="ln" d="M190 364 L190 423 L398 423" marker-end="url(#a)"/>
+<path class="ln" d="M910 364 L910 423 L702 423" marker-end="url(#a)"/>
+<path class="ln" d="M550 448 L550 464" marker-end="url(#a)"/>
+<rect class="band" x="20" y="570" width="1060" height="220" rx="14"/>
+<text class="t bandlabel" x="36" y="592" text-anchor="start">Рабочее место</text>
+<rect class="box" x="40" y="610" width="180" height="80" rx="8"/>
+<text class="t h" x="130" y="634" text-anchor="middle">ПК на Windows</text>
+<text class="t" x="130" y="654" text-anchor="middle">компьютер владельца</text>
+<text class="t" x="130" y="672" text-anchor="middle">RDP к обеим ВМ</text>
+<rect class="box" x="290" y="604" width="280" height="141" rx="10"/>
+<text class="t h" x="430" y="624" text-anchor="middle">Экран 1 · 4K</text>
+<rect class="pane" x="302" y="634" width="124" height="74" rx="4"/>
+<rect class="pane" x="434" y="634" width="124" height="74" rx="4"/>
+<text class="t s" x="364" y="676" text-anchor="middle">чат координатора</text>
+<text class="t s" x="496" y="676" text-anchor="middle">пульт</text>
+<text class="t s" x="430" y="730" text-anchor="middle">окно RDP · ВМ координатора</text>
+<rect class="box" x="640" y="604" width="280" height="141" rx="10"/>
+<text class="t h" x="780" y="624" text-anchor="middle">Экран 2 · 4K</text>
+<rect class="pane" x="652" y="634" width="124" height="74" rx="4"/>
+<rect class="pane" x="784" y="634" width="124" height="74" rx="4"/>
+<text class="t s" x="714" y="676" text-anchor="middle">Devin</text>
+<text class="t s" x="846" y="676" text-anchor="middle">Claude Code</text>
+<text class="t s" x="780" y="730" text-anchor="middle">окно RDP · ВМ исполнителей</text>
+<rect class="box" x="970" y="620" width="90" height="56" rx="8"/>
+<text class="t h" x="1015" y="643" text-anchor="middle">MacBook</text>
+<text class="t s" x="1015" y="662" text-anchor="middle">M-series</text>
+<text class="t s" x="1015" y="696" text-anchor="middle">напрямую,</text>
+<text class="t s" x="1015" y="712" text-anchor="middle">не через RDP</text>
+<path class="ln" d="M220 652 L288 652" marker-end="url(#a)"/>
+<text class="t s" x="254" y="644" text-anchor="middle">HDMI</text>
+<path class="ln" d="M130 690 L130 770 L780 770 L780 747" marker-end="url(#a)"/>
+<text class="t s" x="455" y="764" text-anchor="middle">DisplayPort</text>
+<path class="ln" d="M970 652 L922 652" marker-end="url(#a)"/>
+<text class="t s" x="946" y="644" text-anchor="middle">USB-C</text>
+<path class="ln dash" d="M150 610 L150 366" marker-end="url(#a)"/>
+<text class="t s" x="156" y="556" text-anchor="start">RDP</text>
+<path class="ln dash" d="M205 610 L205 545 L1000 545 L1000 366" marker-end="url(#a)"/>
+<text class="t s" x="600" y="539" text-anchor="middle">RDP</text>
+</svg>

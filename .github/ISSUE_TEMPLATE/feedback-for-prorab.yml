@@ -1,0 +1,77 @@
+name: Feedback for Prorab
+description: Something in the method, a template, a tool or the dashboard failed, is missing, is superfluous or works well.
+title: "[feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you — feedback is how Prorab's rules get better. Three lines are enough. Any language is fine (Russian too).
+
+        **This issue is public.** Don't paste secrets, keys, real addresses, internal names of your projects or machines, or private paths — describe the essence. A vulnerability goes privately, as SECURITY.md describes, not here.
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - a rule failed
+        - a gap (something is missing)
+        - superfluous (can be removed)
+        - unclear wording
+        - works well — don't break it
+        - question
+    validations:
+      required: true
+  - type: dropdown
+    id: importance
+    attributes:
+      label: Importance
+      options:
+        - blocks work
+        - inconvenient
+        - taste
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where in the method
+      description: A file or section — the AGENTS.md template, docs/NN, tools/ai-review.py, the dashboard, the skill — or "don't know".
+  - type: input
+    id: version
+    attributes:
+      label: Prorab version
+      description: The Version line in the skill, or the release tag.
+  - type: input
+    id: environment
+    attributes:
+      label: Your environment
+      description: "Optional: coordinator and executor tools, OS — e.g. \"Claude app + Claude Code, Windows\"."
+  - type: textarea
+    id: doing
+    attributes:
+      label: What you were doing
+      description: 1–2 lines — what the work was when it surfaced.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened or didn't fit
+      description: The fact, not the conclusion. If a rule fired wrongly — which one and how it ended.
+    validations:
+      required: true
+  - type: textarea
+    id: cost
+    attributes:
+      label: What it cost
+      description: "Optional: time, quota, risk — e.g. an hour of your time, a share of the weekly limit, a merge that skipped review. Without a case and what it cost, feedback is a wish: its place is GitHub Discussions."
+  - type: textarea
+    id: propose
+    attributes:
+      label: What you propose
+      description: A concrete fix if there is one; if not, leave it empty.
+  - type: textarea
+    id: fixed
+    attributes:
+      label: How to tell it's fixed
+      description: Optional.

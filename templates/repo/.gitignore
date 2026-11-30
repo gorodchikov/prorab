@@ -1,0 +1,68 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+
+# Logs, local databases, review artifacts
+*.log
+review.log
+*.db
+*.sqlite3
+
+# Secrets — only paths to them, never the files themselves
+.env
+.env.*
+.env-*
+.env_*
+*.env
+*.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.dist
+!*.env.example
+!*.env.sample
+!*.env.template
+!*.env.dist
+.envrc
+*.pem
+*.key
+secrets/
+.secrets
+.secrets/
+# More names of secret files: key stores, package-manager and cloud credentials, private keys, Terraform state; the automated reviewer is denied reading the same names. Remove a line if the project really commits such a file (an .npmrc without tokens, say): the reviewer still doesn't see that file, so the review of a diff touching it is only partial. `secrets.yml`/`secrets.yaml` also catch a Helm chart's `templates/secrets.yaml`, and `*.env.*` catches `jest.env.js`: rename such a file or remove the line
+*.p12
+*.pfx
+*.jks
+*.keystore
+.npmrc
+.pypirc
+.netrc
+.git-credentials
+credentials.json
+id_rsa
+id_ed25519
+id_ecdsa
+id_dsa
+*.ppk
+*.kdbx
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+.pgpass
+.htpasswd
+secrets.yml
+secrets.yaml
+
+# Tools that download themselves
+tools/gitleaks/
+
+# Local agent settings (the shared .claude/settings.json is committed)
+.claude/settings.local.json

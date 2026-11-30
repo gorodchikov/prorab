@@ -1,0 +1,30 @@
+https://app.devin.ai/org/x/settings/usage
+
+
+Search settings...
+Usage & limits
+Are you an early-stage startup?
+
+Devin for Startups gives eligible companies up to $X in credits and grants.
+
+Current plan
+Pro
+$X/month
+Renews on <date>
+Your included usage
+Daily quota
+26% used
+Resets in 12 hours
+Weekly quota
+18% used
+Resets in 5 days
+On-demand usage
+Your on-demand usage
+$X
+Remaining balance
+-$X
+No on-demand balance remaining. Sessions will pause when your included quota is exceeded.
+Message usage limit
+
+Maximum on-demand usage that Devin can use per message you send
+20

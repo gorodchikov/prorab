@@ -1,0 +1,16 @@
+TASK: <task file name or ID; one line — what was asked>
+STATUS: DONE | STOPPED | NEEDS DECISION | FAILED | READY-FOR-CHECK
+NEXT: <for READY-FOR-CHECK: check against the design | second review, pack <path> | lab> | —
+REPORT: <workspace>/reports/<YYYY-MM-DD>-<topic>.md (<which section matters>)
+READ: report — <sections to read first>; diff — <files to read first> | —
+BRANCH / COMMIT: <branch> <sha> | none
+DIFF: <workspace>/agents/review/<date>-<branch>/branch.diff (<base>...<head>) | none (no code)
+HUB: <output of git ls-remote <hub> <branch>> | no commits | withheld — internal-words hit
+TESTS: <one line per run: command, EXIT code from the run log, checks / failed / skipped; counts of events by class and each changed check as <check>: mutant → outcome when checks changed>
+REVIEW: APPROVED <head sha>, r.N of M | REJECTED r.N of M | none — why; pre-review — N findings; second review — <verdict> | not needed
+AFTER [APPROVED]: no commits | a rebase, empty range-diff, no round | a squash, the same tree, no round | <commits> + a round on the delta | a rebase or squash + a round on the whole branch | —
+SESSION: can continue | context almost exhausted | exhausted
+FOR THE COORDINATOR: <decisions the session made on its own — "strike out if wrong"; proposals for the next branch>
+NEEDED FROM THE OWNER: <in plain words> | nothing
+
+<!-- Write <name>.tmp first, then rename to <name>.md — so nobody reads half a file. Any end of a pass gets a signal: DONE / READY-FOR-CHECK when finished, STOPPED / NEEDS DECISION with the reason when blocked; never stop silently. DONE — nothing is left before the merge but the owner's word; a gate ahead (a check against the design, a second review, a lab) — READY-FOR-CHECK with NEXT. DIFF is a text file: first `git log --format='%h %s' <base>..<head>`, then `git diff <base>...<head>`; from round 2 on, a delta `<previous head>..<new head>` is written as `delta.diff` beside it, while the full diff stays mandatory. A bundle is optional and only complete (`git bundle create <file> <branch>`). The hub is the local central copy defined in `AGENTS.md`, section "A signal at the end of any task" (an open repository: the project's rules file). If there are commits, push the branch to the hub without --force before the signal at any status — except after an internal-words hit: then the push waits for the rewrite or the coordinator's decision; a rewritten branch goes under a new <branch>-rN name; HUB is the exact output of `git ls-remote`. REVIEW: one line, the final verdict first; APPROVED only after ai-review on this exact head, with its sha — except after one identity-preserving rebase or squash: then APPROVED keeps the sha ai-review saw and AFTER [APPROVED] names the step; otherwise "none — why". A run with blockers in any part is REJECTED; APPROVED-PARTIAL/ERROR is "none — why"; `verdict not recognized` is "none" with STATUS: NEEDS DECISION. "Green" means EXIT 0 in the run log. Before the signal check the pass files for public IPv4 addresses and mask real ones. Long runs stay in the background with output in a file, but the turn does not end until they finish and the signal is written. After the signal the work stops; if it went on — rewrite the signal and STATE (the time and what was added) and say so in the session's last reply: the dashboard doesn't reread a signal it has already taken. -->

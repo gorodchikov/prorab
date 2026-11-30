@@ -1,0 +1,8 @@
+# Internal words of the project: one word or phrase per line, matched ignoring case. Lines starting with # are comments.
+# On every push of an open repository none of them may appear in anything the push publishes: every commit, file names, commit messages, authors, branch names, tags.
+# The pre-push hook checks it. Fill the list in (the installer refuses a list without words), then run install-hooks.py --internal-words <this file>
+# from the repository folder in every clone that pushes; by hand — tools/check-internal-words.py of the workspace (docs/06-safety.md).
+# This file stays in the workspace: in an open repository the list itself would be a leak.
+# What goes here: names of other private projects, workspace and machine paths, names of people, internal jargon.
+# Not internal: names of models and tools (Claude, Devin, Gemini, ai-review) and file names such as CLAUDE.md, AGENTS.md
+# or docs/REVIEWER_PROMPT.md — allowed in an open repository by default; if the project hides that it uses AI, add them here.

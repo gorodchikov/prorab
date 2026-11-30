@@ -1,0 +1,59 @@
+https://claude.ai/new#settings/usage
+
+Settings
+Search
+
+Account
+
+Billing
+
+Usage
+
+Appearance
+
+Your Claude
+
+Capabilities
+
+Notifications
+
+Privacy
+
+Wellbeing
+
+Plugins
+
+Code
+API keys
+Settings
+Usage
+Your usage
+Max
+On track. You should reach Thursday’s reset with room to spare.
+Current session
+Resets Tue 1:50 AM
+34% used
+Resets Thursday 12:00 PM
+14% used
+Limit resets
+Fable reset
+Expires Mar 9, 2027, 10:59 AM GMT+3
+Refills your 5-hour limit and your Fable allowance, and gives back what Fable used on your weekly limit. It doesn’t reset your whole week.
+Usage credits
+Available for any task.
+$X
+Turn on usage credits to keep using Claude if you hit a plan limit. Learn more
+
+
+This week’s usage by product
+Claude Code
+51%
+Chats
+0%
+Cowork
+49%
+Other
+0%
+Last updated: less than a minute ago
+Learn more about usage limits
+See transaction history on the Billing page

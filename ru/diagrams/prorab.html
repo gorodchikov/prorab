@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prorab — схемы</title>
+<style>
+:root {
+  --bg: #f7f7f5; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6b66; --line: #d9d8d2;
+  --owner: #fff1d6; --owner-s: #c9952b; --coord: #e3ecff; --coord-s: #3d6fd6;
+  --exec: #e4f5e8; --exec-s: #2f9a52; --rev: #f6e6f7; --rev-s: #a34aa8;
+  --ws: #f1f0ea; --ws-s: #9a988c; --bad: #c8463d; --ok: #2f9a52; --arrow: #55544e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --card: #1f1f1d; --ink: #ecebe6; --muted: #a3a29b; --line: #3a3935;
+    --owner: #3a2f17; --owner-s: #d9a640; --coord: #1c2a47; --coord-s: #6f98ee;
+    --exec: #17321f; --exec-s: #4cc074; --rev: #3a1f3b; --rev-s: #cf7ad4;
+    --ws: #262622; --ws-s: #77756b; --bad: #e0675e; --ok: #4cc074; --arrow: #b8b7af;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 60px; }
+h1 { font-size: 28px; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 28px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 14px; margin-bottom: 22px; }
+h2 { font-size: 19px; margin: 0 0 6px; }
+p.note { color: var(--muted); margin: 6px 0 12px; font-size: 14px; }
+svg { width: 100%; height: auto; display: block; }
+svg text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg .t { font-size: 14px; font-weight: 600; }
+svg .s { font-size: 12px; fill: var(--muted); }
+svg .lbl { font-size: 12px; fill: var(--muted); }
+svg .owner { fill: var(--owner); stroke: var(--owner-s); }
+svg .coord { fill: var(--coord); stroke: var(--coord-s); }
+svg .exec { fill: var(--exec); stroke: var(--exec-s); }
+svg .rev { fill: var(--rev); stroke: var(--rev-s); }
+svg .ws { fill: var(--ws); stroke: var(--ws-s); }
+svg .box { stroke-width: 1.5; }
+svg .ar { stroke: var(--arrow); stroke-width: 1.6; fill: none; marker-end: url(#a); }
+svg .ar.bad { stroke: var(--bad); marker-end: url(#ab); }
+svg .ar.ok { stroke: var(--ok); marker-end: url(#ao); }
+svg .dash { stroke-dasharray: 5 4; }
+ul.k { margin: 8px 0 4px; padding-left: 20px; color: var(--muted); font-size: 14px; }
+footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Prorab — схемы</h1>
+<p class="sub">Владелец решает · координатор планирует и проверяет · исполнитель пишет · независимые ревьюеры ловят ошибки · всё — файлами</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#77766f"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c8463d"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f9a52"/></marker>
+  </defs>
+</svg>
+
+<!-- 1. Роли и файлы -->
+<section>
+<h2>1. Кто что делает и как ходят файлы</h2>
+<p class="note">Владелец вставляет тексты в сессии. Агенты кладут результаты в рабочую папку. Координатор читает папку сам, а пульт сам замечает сигналы.</p>
+<svg viewBox="0 0 960 545" role="img" aria-label="Роли и файлы">
+  <rect class="box owner" x="380" y="16" width="200" height="58" rx="12"/>
+  <text class="t" x="480" y="41" text-anchor="middle">Владелец</text>
+  <text class="s" x="480" y="60" text-anchor="middle">решает · запускает · разрешает</text>
+
+  <rect class="box coord" x="370" y="150" width="220" height="70" rx="12"/>
+  <text class="t" x="480" y="178" text-anchor="middle">Координатор</text>
+  <text class="s" x="480" y="197" text-anchor="middle">чат Claude · кода не пишет</text>
+  <text class="s" x="480" y="212" text-anchor="middle">задания · сверка · пульт</text>
+
+  <rect class="box ws" x="24" y="100" width="268" height="186" rx="14" style="fill:none"/>
+  <text class="s" x="40" y="118">Агенты</text>
+  <rect class="box exec" x="40" y="128" width="236" height="62" rx="12"/>
+  <text class="t" x="158" y="154" text-anchor="middle">Исполнитель</text>
+  <text class="s" x="158" y="174" text-anchor="middle">код по образцу · тесты · лабы · слияние</text>
+  <rect class="box exec" x="40" y="206" width="236" height="62" rx="12"/>
+  <text class="t" x="158" y="232" text-anchor="middle">Сильная модель</text>
+  <text class="s" x="158" y="252" text-anchor="middle">проекты · сложный код · эскалации</text>
+
+  <rect class="box ws" x="668" y="96" width="268" height="190" rx="14" style="fill:none"/>
+  <text class="s" x="684" y="114">Ревьюеры (только чтение)</text>
+  <rect class="box rev" x="684" y="122" width="236" height="46" rx="10"/>
+  <text class="t" x="802" y="142" text-anchor="middle">ai-review</text>
+  <text class="s" x="802" y="159" text-anchor="middle">каждый дифф · чистый контекст</text>
+  <rect class="box rev" x="684" y="176" width="236" height="46" rx="10"/>
+  <text class="t" x="802" y="196" text-anchor="middle">Второе ревью</text>
+  <text class="s" x="802" y="213" text-anchor="middle">другое семейство · высокая цена ошибки</text>
+  <rect class="box rev" x="684" y="230" width="236" height="46" rx="10"/>
+  <text class="t" x="802" y="250" text-anchor="middle">Независимое ревью</text>
+  <text class="s" x="802" y="267" text-anchor="middle">дорогие ветки · не видит вердикт</text>
+
+  <rect class="box ws" x="24" y="332" width="912" height="200" rx="14"/>
+  <text class="t" x="40" y="358">Рабочая папка (без секретов)</text>
+  <rect class="box ws" x="40" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="99" y="396" text-anchor="middle">agents/next</text><text class="s" x="99" y="416" text-anchor="middle">задания</text><text class="s" x="99" y="434" text-anchor="middle">пишет</text><text class="s" x="99" y="450" text-anchor="middle">координатор</text>
+  <rect class="box ws" x="166" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="225" y="396" text-anchor="middle">agents/outbox</text><text class="s" x="225" y="416" text-anchor="middle">сигналы</text><text class="s" x="225" y="434" text-anchor="middle">пишут агенты</text>
+  <rect class="box ws" x="292" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="351" y="396" text-anchor="middle">agents/handoff</text><text class="s" x="351" y="416" text-anchor="middle">STATE</text><text class="s" x="351" y="434" text-anchor="middle">передача</text><text class="s" x="351" y="450" text-anchor="middle">между сессиями</text>
+  <rect class="box ws" x="418" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="477" y="396" text-anchor="middle">agents/review</text><text class="s" x="477" y="416" text-anchor="middle">pack.md</text><text class="s" x="477" y="434" text-anchor="middle">branch.diff</text><text class="s" x="477" y="450" text-anchor="middle">verdict*.md</text>
+  <rect class="box ws" x="544" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="603" y="396" text-anchor="middle">reports</text><text class="s" x="603" y="416" text-anchor="middle">отчёты</text><text class="s" x="603" y="434" text-anchor="middle">итог 5–7 строк</text>
+  <rect class="box ws" x="670" y="372" width="118" height="100" rx="8"/>
+  <text class="t" x="729" y="396" text-anchor="middle">pult</text><text class="s" x="729" y="416" text-anchor="middle">карточки</text><text class="s" x="729" y="434" text-anchor="middle">сессии · ветки</text><text class="s" x="729" y="450" text-anchor="middle">localhost:8787</text>
+  <rect class="box ws" x="796" y="372" width="124" height="100" rx="8"/>
+  <text class="t" x="858" y="396" text-anchor="middle">coord</text><text class="s" x="858" y="416" text-anchor="middle">обмен</text><text class="s" x="858" y="434" text-anchor="middle">координаторов</text>
+
+  <path class="ar" d="M455 74 L455 148"/><text class="lbl" x="447" y="115" text-anchor="end">«пульт», решения</text>
+  <path class="ar" d="M505 148 L505 76"/><text class="lbl" x="513" y="115">статус, карточки</text>
+  <path class="ar" d="M380 45 C 270 45, 180 58, 158 98"/><text class="lbl" x="250" y="38">вставляет текст</text>
+  <path class="ar" d="M580 45 C 690 45, 780 58, 802 94"/><text class="lbl" x="640" y="38">запускает ревью</text>
+  <path class="ar" d="M292 268 L666 268"/><text class="lbl" x="480" y="261" text-anchor="middle">дифф · пакет ревью</text>
+  <path class="ar" d="M400 220 L400 302 L99 302 L99 370"/><text class="lbl" x="250" y="296" text-anchor="middle">задание</text>
+  <path class="ar" d="M190 286 L218 370"/><text class="lbl" x="214" y="330">сигнал · STATE · отчёт</text>
+  <path class="ar" d="M802 286 L490 370"/><text class="lbl" x="668" y="326">вердикт</text>
+  <path class="ar dash" d="M590 330 L540 222"/><text class="lbl" x="572" y="300">читает папку</text>
+  <path class="ar dash" d="M225 472 L225 492 L729 492 L729 474"/><text class="lbl" x="477" y="512" text-anchor="middle">пульт сам замечает сигнал → сессия «готово»</text>
+</svg>
+</section>
+
+<!-- 2. Путь ветки -->
+<section>
+<h2>2. Путь ветки до main</h2>
+<p class="note">Одинаковый для всех веток. Красное — возвраты, зелёное — проход дальше.</p>
+<svg viewBox="0 0 960 330" role="img" aria-label="Путь ветки">
+  <g>
+    <rect class="box coord" x="20" y="30" width="160" height="66" rx="10"/><text class="t" x="100" y="57" text-anchor="middle">1. Задание</text><text class="s" x="100" y="77" text-anchor="middle">или проект → OK</text>
+    <rect class="box exec" x="210" y="30" width="160" height="66" rx="10"/><text class="t" x="290" y="57" text-anchor="middle">2. Код + тесты</text><text class="s" x="290" y="77" text-anchor="middle">ветка от main · ×2</text>
+    <rect class="box exec" x="400" y="30" width="160" height="66" rx="10"/><text class="t" x="480" y="57" text-anchor="middle">3. Предревью</text><text class="s" x="480" y="77" text-anchor="middle">субагент · бесплатно</text>
+    <rect class="box rev" x="590" y="30" width="160" height="66" rx="10"/><text class="t" x="670" y="57" text-anchor="middle">4. ai-review</text><text class="s" x="670" y="77" text-anchor="middle">≤3 на текст · ≤8 всего</text>
+    <rect class="box rev" x="780" y="30" width="160" height="66" rx="10"/><text class="t" x="860" y="57" text-anchor="middle">5. Второе ревью</text><text class="s" x="860" y="77" text-anchor="middle">если риск высокий</text>
+
+    <rect class="box exec" x="780" y="200" width="160" height="66" rx="10"/><text class="t" x="860" y="227" text-anchor="middle">6. Лаба</text><text class="s" x="860" y="247" text-anchor="middle">на итоговом коде</text>
+    <rect class="box exec" x="590" y="200" width="160" height="66" rx="10"/><text class="t" x="670" y="227" text-anchor="middle">7. Перебазирование</text><text class="s" x="670" y="247" text-anchor="middle">на свежий main · ×3</text>
+    <rect class="box owner" x="400" y="200" width="160" height="66" rx="10"/><text class="t" x="480" y="227" text-anchor="middle">8. Слияние</text><text class="s" x="480" y="247" text-anchor="middle">по слову владельца</text>
+    <rect class="box coord" x="210" y="200" width="160" height="66" rx="10"/><text class="t" x="290" y="227" text-anchor="middle">9. Отчёт + сигнал</text><text class="s" x="290" y="247" text-anchor="middle">координатор сверяет</text>
+    <rect class="box ws" x="20" y="200" width="160" height="66" rx="10"/><text class="t" x="100" y="227" text-anchor="middle">Дорожная карта</text><text class="s" x="100" y="247" text-anchor="middle">сделанное — отмечено</text>
+  </g>
+  <path class="ar" d="M180 63 L208 63"/><path class="ar" d="M370 63 L398 63"/><path class="ar" d="M560 63 L588 63"/>
+  <path class="ar ok" d="M750 63 L778 63"/><text class="lbl" x="752" y="20">APPROVED</text>
+  <path class="ar ok" d="M860 96 L860 198"/><text class="lbl" x="868" y="150">нет блокеров</text>
+  <path class="ar" d="M780 233 L752 233"/><path class="ar" d="M590 233 L562 233"/><path class="ar" d="M400 233 L372 233"/><path class="ar" d="M210 233 L182 233"/>
+  <path class="ar bad" d="M650 96 C 620 150, 360 150, 300 98"/><text class="lbl" x="475" y="124" text-anchor="middle" style="fill:var(--bad)">REJECTED → закрыть ВСЕ блокеры, ответить на каждую заметку</text>
+  <path class="ar bad" d="M820 96 C 780 200, 380 200, 280 100"/><text class="lbl" x="550" y="190" text-anchor="middle" style="fill:var(--bad)">блокеры второго ревью → правки → ai-review</text>
+  <path class="ar bad dash" d="M840 266 C 800 312, 330 312, 290 270"/><text class="lbl" x="470" y="318" style="fill:var(--bad)">лаба fail → правки (и снова ревью)</text>
+</svg>
+<ul class="k">
+  <li>Без <b>[APPROVED]</b> в main — никогда; «слить как есть» не бывает. Мелочи после APPROVED — в отчёт; в backlog их переносит координатор.</li>
+  <li>Начиная со второго REJECTED у исполнителя — стоп после каждого и решение координатора: эскалация (STATE-файл → сессия сильной модели → правки по блокерам → снова ai-review) или следующий раунд.</li>
+  <li>Удаление кода — отдельным коммитом с архивным тегом; код отката старых установок не трогать.</li>
+</ul>
+</section>
+
+<!-- 3. Цикл координатора -->
+<section>
+<h2>3. Цикл координатора</h2>
+<p class="note">Координатор не опрашивает и не просыпается сам. Каждый ход начинается со слова владельца.</p>
+<svg viewBox="0 0 960 400" role="img" aria-label="Цикл координатора">
+  <rect class="box owner" x="380" y="14" width="200" height="56" rx="12"/><text class="t" x="480" y="38" text-anchor="middle">«пульт» / «готово»</text><text class="s" x="480" y="57" text-anchor="middle">владелец пишет в чат</text>
+  <rect class="box coord" x="680" y="80" width="230" height="56" rx="12"/><text class="t" x="795" y="104" text-anchor="middle">Сигнал → отчёт</text><text class="s" x="795" y="123" text-anchor="middle">итог и нужные разделы</text>
+  <rect class="box coord" x="700" y="190" width="230" height="56" rx="12"/><text class="t" x="815" y="214" text-anchor="middle">Сверка с кодом</text><text class="s" x="815" y="233" text-anchor="middle">не верить описанию</text>
+  <rect class="box coord" x="610" y="300" width="230" height="56" rx="12"/><text class="t" x="725" y="324" text-anchor="middle">Решения</text><text class="s" x="725" y="343" text-anchor="middle">в STATE / проект / карту</text>
+  <rect class="box coord" x="310" y="320" width="230" height="56" rx="12"/><text class="t" x="425" y="344" text-anchor="middle">Пульт обновлён</text><text class="s" x="425" y="363" text-anchor="middle">карточки · сессии · журнал</text>
+  <rect class="box owner" x="40" y="250" width="230" height="56" rx="12"/><text class="t" x="155" y="274" text-anchor="middle">Владелец: «Отправил»</text><text class="s" x="155" y="293" text-anchor="middle">вставляет текст в сессию</text>
+  <rect class="box exec" x="30" y="120" width="230" height="56" rx="12"/><text class="t" x="145" y="144" text-anchor="middle">Агент работает</text><text class="s" x="145" y="163" text-anchor="middle">отчёт + сигнал в outbox</text>
+  <rect class="box ws" x="300" y="150" width="360" height="96" rx="12"/>
+  <text class="t" x="480" y="176" text-anchor="middle">Ответ владельцу</text>
+  <text class="s" x="480" y="196" text-anchor="middle">графический статус · ссылки на файлы</text>
+  <text class="s" x="480" y="213" text-anchor="middle">решения с рекомендацией → «принимаю»</text>
+  <text class="s" x="480" y="230" text-anchor="middle">«Нужно от владельца» простыми словами</text>
+  <path class="ar" d="M580 42 C 660 42, 740 50, 780 78"/>
+  <path class="ar" d="M800 136 L812 188"/>
+  <path class="ar" d="M800 246 L760 298"/>
+  <path class="ar" d="M610 330 L542 342"/>
+  <path class="ar" d="M310 345 C 230 345, 180 330, 165 308"/>
+  <path class="ar" d="M150 250 L148 178"/>
+  <path class="ar" d="M170 120 C 230 50, 300 42, 378 42"/>
+  <path class="ar dash" d="M425 320 L450 248"/>
+</svg>
+<ul class="k">
+  <li>Одной сессии — один текст за раз. Каждый текст начинается с «Название сессии: …»; идущей сессии — примета для самопроверки.</li>
+  <li>Контекст чата конечен: передача координатора раз в сутки или в конце долгого чата.</li>
+</ul>
+</section>
+
+<!-- 4. Несколько координаторов -->
+<section>
+<h2>4. Несколько проектов — несколько координаторов</h2>
+<p class="note">Напрямую чаты друг другу не пишут: общаются файлами в <code>coord/</code> и делят один пульт по буквам проектов.</p>
+<svg viewBox="0 0 960 310" role="img" aria-label="Несколько координаторов">
+  <rect class="box coord" x="40" y="30" width="220" height="60" rx="12"/><text class="t" x="150" y="56" text-anchor="middle">Координатор A</text><text class="s" x="150" y="75" text-anchor="middle">главный · ведёт shared.md</text>
+  <rect class="box coord" x="40" y="120" width="220" height="60" rx="12"/><text class="t" x="150" y="146" text-anchor="middle">Координатор B</text><text class="s" x="150" y="165" text-anchor="middle">свой проект</text>
+  <rect class="box coord" x="40" y="210" width="220" height="60" rx="12"/><text class="t" x="150" y="236" text-anchor="middle">Координатор C</text><text class="s" x="150" y="255" text-anchor="middle">свой проект</text>
+  <rect class="box ws" x="360" y="24" width="300" height="268" rx="14"/>
+  <text class="t" x="380" y="52">coord/</text>
+  <rect class="box ws" x="380" y="66" width="260" height="54" rx="8"/><text class="t" x="510" y="89" text-anchor="middle">shared.md</text><text class="s" x="510" y="108" text-anchor="middle">бюджеты · общие ресурсы · правила</text>
+  <rect class="box ws" x="380" y="132" width="260" height="54" rx="8"/><text class="t" x="510" y="155" text-anchor="middle">status/&lt;проект&gt;.md</text><text class="s" x="510" y="174" text-anchor="middle">что держу · что нужно · «Прочитано»</text>
+  <rect class="box ws" x="380" y="198" width="260" height="78" rx="8"/><text class="t" x="510" y="222" text-anchor="middle">to-&lt;проект&gt;/</text><text class="s" x="510" y="243" text-anchor="middle">входящие: один файл — одно сообщение</text><text class="s" x="510" y="261" text-anchor="middle">ответ — новым файлом отправителю</text>
+  <rect class="box ws" x="740" y="60" width="190" height="180" rx="12"/>
+  <text class="t" x="835" y="88" text-anchor="middle">Общий пульт</text>
+  <text class="s" x="835" y="112" text-anchor="middle">id: буква проекта</text>
+  <text class="s" x="835" y="130" text-anchor="middle">+ буква вида + номер</text>
+  <text class="s" x="835" y="156" text-anchor="middle">aa001 · ag01 · as01</text>
+  <text class="s" x="835" y="174" text-anchor="middle">ba001 · bg01 · bs01</text>
+  <text class="s" x="835" y="200" text-anchor="middle">чужие записи не трогать</text>
+  <path class="ar" d="M260 60 L378 92"/><path class="ar" d="M260 150 L378 160"/><path class="ar" d="M260 240 L378 228"/>
+  <path class="ar dash" d="M660 150 L738 150"/><text class="lbl" x="699" y="142" text-anchor="middle">буквы</text>
+</svg>
+</section>
+
+<footer>Prorab · схемы без внешних зависимостей · подробности — METHOD.md и docs/</footer>
+</div>
+</body>
+</html>

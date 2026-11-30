@@ -1,0 +1,5 @@
+review.log
+review-logs/
+review.log.*
+__pycache__/
+*.pyc

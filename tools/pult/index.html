@@ -1,0 +1,3043 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'><rect width='16' height='16' rx='3.5' fill='%232E9B57'/><path d='M3.8 12.2L12.0 4.0' stroke='%23151B22' stroke-width='1.2' stroke-linecap='round'/><circle cx='3.8' cy='12.2' r='1.7' fill='%232E9B57' stroke='%23151B22' stroke-width='1.2'/><circle cx='7.4' cy='8.6' r='1.7' fill='%232E9B57' stroke='%23151B22' stroke-width='1.2'/><rect x='9' y='1' width='6' height='6' rx='1.4' fill='%23151B22'/><path d='M10.4 4.1l1.3 1.3 2.1-2.5' stroke='%232E9B57' stroke-width='1.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Local dashboard (dev VM). Layout like the cloud one: quotas and briefs → "Needed from the owner" → sessions → branches → log. */
+:root {
+  --bg: #eef2f5; --panel: #ffffff; --panel-2: #f6f8fa; --ink: #15212c; --muted: #5a6977; --line: #d9e0e6;
+  --accent: #1d6b86;
+  --ok: #1e7f55;   --ok-bg: #e2f3ea;
+  --run: #2a62c9;  --run-bg: #e3ecfb;
+  --warn: #a86a12; --warn-bg: #fbefd9;
+  --bad: #b83a33;  --bad-bg: #f9e3e1;
+  --idle: #7d8b98; --idle-bg: #edf0f3;
+  --code-bg: #f1f4f7;
+  --f-ui: "Golos Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 10px;
+  --dark-bg: #0e141a; --dark-panel: #151d25; --dark-panel-2: #1a232c; --dark-ink: #e2e9ef; --dark-muted: #8d9cab; --dark-line: #26313b;
+  --dark-accent: #5ab5d3;
+  --dark-ok: #56c290; --dark-ok-bg: #16302a; --dark-run: #79a4f2; --dark-run-bg: #1a2741; --dark-warn: #e3ad55; --dark-warn-bg: #362a15;
+  --dark-bad: #ef8079; --dark-bad-bg: #3a1f1d; --dark-idle: #8796a4; --dark-idle-bg: #1f2830; --dark-code-bg: #10171e;
+  --dark-project-fallback: #8d9cab;
+  color-scheme: light;
+}
+/* theme: follows the system by default; the header button sets data-theme="light" | "dark" | "black" (remembered in this browser, key pult.theme) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--dark-bg); --panel: var(--dark-panel); --panel-2: var(--dark-panel-2); --ink: var(--dark-ink); --muted: var(--dark-muted); --line: var(--dark-line);
+    --accent: var(--dark-accent);
+    --ok: var(--dark-ok); --ok-bg: var(--dark-ok-bg); --run: var(--dark-run); --run-bg: var(--dark-run-bg); --warn: var(--dark-warn); --warn-bg: var(--dark-warn-bg);
+    --bad: var(--dark-bad); --bad-bg: var(--dark-bad-bg); --idle: var(--dark-idle); --idle-bg: var(--dark-idle-bg); --code-bg: var(--dark-code-bg);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+    --bg: var(--dark-bg); --panel: var(--dark-panel); --panel-2: var(--dark-panel-2); --ink: var(--dark-ink); --muted: var(--dark-muted); --line: var(--dark-line);
+    --accent: var(--dark-accent);
+    --ok: var(--dark-ok); --ok-bg: var(--dark-ok-bg); --run: var(--dark-run); --run-bg: var(--dark-run-bg); --warn: var(--dark-warn); --warn-bg: var(--dark-warn-bg);
+    --bad: var(--dark-bad); --bad-bg: var(--dark-bad-bg); --idle: var(--dark-idle); --idle-bg: var(--dark-idle-bg); --code-bg: var(--dark-code-bg);
+    color-scheme: dark;
+}
+/* black theme for OLED: background and cards are pure black (pixels off), borders separate the cards, status colors as in dark */
+:root[data-theme="black"] {
+    --bg: #000000; --panel: #000000; --panel-2: #0a0d10; --ink: #e6edf3; --muted: #8e9ba8; --line: #222a32;
+    --accent: #5ab5d3;
+    --ok: #56c290; --ok-bg: #0e2219; --run: #79a4f2; --run-bg: #101b2f; --warn: #e3ad55; --warn-bg: #2a1f0d;
+    --bad: #ef8079; --bad-bg: #2c1513; --idle: #8796a4; --idle-bg: #12171c; --code-bg: #05080a;
+    color-scheme: dark;
+}
+/* smooth theme change: the class is set for half a second only when the button is pressed, otherwise transitions would disturb hovering and redraw */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
+    transition: background-color .5s ease, color .5s ease, border-color .5s ease, box-shadow .5s ease, fill .5s ease, stroke .5s ease !important;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 15px; line-height: 1.45; padding: 20px 16px 40px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 22px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+h1 { font-size: 26px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+h1 small { font-weight: 500; color: var(--muted); font-size: 15px; margin-left: 8px; }
+.logo { width: 28px; height: 28px; vertical-align: -5px; margin-right: 10px; }   /* the Prorab mark: branch → main, accepted */
+.stamp { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 8px; }
+.live { width: 8px; height: 8px; border-radius: 50%; background: var(--idle); }
+.live.on { background: var(--ok); }
+.live.off { background: var(--bad); }
+h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin: 0 0 10px; }
+section { min-width: 0; }
+.note { background: var(--warn-bg); color: var(--warn); border-radius: var(--r); padding: 10px 14px; font-size: 14px; }
+.note.err { background: var(--bad-bg); color: var(--bad); }
+.empty { color: var(--muted); font-size: 14px; padding: 14px; background: var(--panel); border: 1px dashed var(--line); border-radius: var(--r); }
+
+.asks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+.ask { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 10px; min-width: 0; align-content: start; }
+.ask-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: flex-start; justify-content: space-between; }
+.ask-top h3 { flex: 1 1 200px; min-width: 0; }
+.ask h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.aid { font-family: var(--f-mono); font-size: 12px; font-weight: 500; color: var(--muted); margin-right: 8px; white-space: nowrap; }
+.ask p { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.where { font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+.where b { font-weight: 600; color: var(--muted); }
+.paste { display: grid; gap: 6px; min-width: 0; }
+.paste-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.paste-acts { display: inline-flex; gap: 6px; align-items: center; }
+.paste-acts .sent { color: var(--ok); font-size: 12.5px; }
+.paste.is-sent { opacity: .75; }
+.paste-done { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--ok); flex-wrap: wrap; }
+.paste-hidden { font-size: 12.5px; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: 6px 10px; }
+.paste.is-done pre { opacity: .55; }
+/* a done or sent text is collapsed to its title row; ▸/▾ and a click on the caption expand it, remembered in this browser */
+.paste.pfold > pre { display: none; }
+.ptoggle { cursor: pointer; user-select: none; }
+.ptog { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 0 4px 0 0; }
+.ptog:hover { color: var(--ink); }
+/* the card number in a session card — a click goes to the card */
+.ask-link { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+/* paths: a click opens in the associated program, the ⧉ icon next to it copies the full path (25.11) */
+.cpath { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.cp-ico { border: 0; background: none; padding: 0 3px; margin: 0; cursor: copy; color: var(--muted); font: inherit; font-size: .9em; line-height: 1; user-select: none; vertical-align: baseline; }
+.cp-ico:hover { color: var(--ink); }
+.cpath:hover { color: var(--accent); }
+.paste.is-done .paste-head > span:first-child { color: var(--ok); }
+.paste.queued { font-size: 13px; color: var(--warn); border: 1px dashed var(--warn); border-radius: 8px; padding: 6px 10px; }
+.lock-line { font-size: 13px; font-weight: 600; color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 6px 10px; display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.lock-line.fail { color: var(--bad); background: var(--bad-bg); }
+.unlock-note { font-size: 12.5px; color: var(--muted); }
+.ask.locked { border-style: dashed; }
+pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-family: var(--f-mono); font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; max-height: 150px; overflow: auto; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 13px; font-weight: 600; border-radius: 7px; padding: 6px 12px; cursor: pointer; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink); }
+button:hover { border-color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+button.small { padding: 3px 9px; font-size: 12px; }
+#theme { min-width: 116px; text-align: center; }
+#lang { min-width: 54px; text-align: center; }   /* the button width does not jump when the label changes */
+button:disabled { opacity: .55; cursor: default; }
+.when { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; max-width: 100%; overflow-wrap: anywhere; }
+.when.now { background: var(--warn-bg); color: var(--warn); }
+.when.later { background: var(--idle-bg); color: var(--idle); }
+details.later-pastes { display: grid; gap: 8px; }
+details.later-pastes summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
+details.later-pastes[open] summary { margin-bottom: 8px; }
+details.later-pastes .paste + .paste { margin-top: 8px; }
+details.done-asks { font-size: 14px; color: var(--muted); }
+details.done-asks summary { cursor: pointer; padding: 4px 0; }
+details.done-asks ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+
+.agents { display: flex; flex-wrap: wrap; gap: 8px; }
+.agent { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 12px; display: grid; gap: 2px; min-width: 0; flex: 1 1 210px; }
+.agent .nm { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; flex-wrap: wrap; }
+.agent .tk { color: var(--muted); font-size: 13px; }
+.agent .sg { color: var(--muted); font-size: 12px; font-family: var(--f-mono); overflow-wrap: anywhere; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--idle); }
+.dot.busy { background: var(--run); box-shadow: 0 0 0 3px var(--run-bg); }
+.dot.waiting { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-bg); }
+.dot.review { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-bg); }
+.agent .act { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dot.busy { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px var(--run-bg); } }
+}
+
+.qbars { display: grid; gap: 12px; }
+.qbars.two, .qbars.three { gap: 8px 14px; margin-bottom: 10px; }
+.qbars.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.qbars.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* a card section heading — the name and a line to the right edge of the card */
+.qh { display: flex; align-items: center; gap: 10px; margin: 2px -14px 4px 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.qh::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+/* in bar rows the reset time sits under the bar, so the bars of a row stand at one height */
+.qbars.two .bar, .qbars.three .bar { display: flex; flex-direction: column; gap: 5px; }
+.qbars.two .bar-top, .qbars.three .bar-top { display: contents; }
+.qbars.two .track, .qbars.three .track { order: 2; }
+.qbars.two .bar-top span + span, .qbars.three .bar-top span + span { order: 3; font-size: 11.5px; }
+.qform { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+/* quotas — a full-width bar over three cards (brief, mail, signals). Claude and Devin — two groups with a line
+   between them: in each group, under each bar — its own input field; the 3 : 2 shares give bars and fields one width */
+.qrow { display: grid; gap: 4px 0; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; align-items: start; }
+.qrow .qcol { padding: 0 24px; }
+.qrow .qcol:first-child { padding-left: 0; }
+.qrow .qcol + .qcol { border-left: 1px solid var(--line); }
+.qrow .qbars { margin-bottom: 0; }
+.qrow .qh { margin-right: 0; }
+.qin { display: grid; gap: 8px 14px; margin-top: 10px; }
+.qin.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.qin.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.qin label { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); }
+.qin input { font: inherit; font-size: 14px; width: 72px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); color: var(--ink); font-variant-numeric: tabular-nums; }
+.qcur { min-height: 1em; font-size: 11.5px; color: var(--muted); }
+.qrow .qcol.qsave { align-self: end; padding-right: 0; border-left: 0; }
+/* the reset row under the bar is always one height (empty too): the input fields of both groups stand on one line */
+.qrow .qbars .bar-top span + span { min-height: 1.35em; }
+@media (max-width: 1100px) { .qrow { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } .qrow .qcol.qsave { grid-column: 1 / -1; padding: 10px 0 0; } }
+@media (max-width: 640px) { .qrow { grid-template-columns: 1fr; } .qrow .qcol { padding: 0; } .qrow .qcol + .qcol { border-left: 0; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; } }
+.qform label { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); }
+.qform input { font: inherit; font-size: 14px; width: 72px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel-2); color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.streams { display: grid; gap: 8px; }
+.srow { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; display: grid; gap: 7px; min-width: 0; }
+.srow-top { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: space-between; }
+.sname { font-weight: 600; font-size: 15px; }
+.sright { display: inline-flex; gap: 10px; align-items: baseline; }
+.supd { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.status { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.chain .arr { color: var(--muted); font-size: 12px; opacity: .6; }
+.chain .step.cur { font-weight: 600; box-shadow: inset 0 0 0 1.5px currentColor; }
+.snow { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+.snow b { color: var(--ink); font-weight: 600; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 500; padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+.s-done { background: var(--ok-bg); color: var(--ok); }
+.s-run { background: var(--run-bg); color: var(--run); }
+.s-owner { background: var(--warn-bg); color: var(--warn); }
+.s-fail { background: var(--bad-bg); color: var(--bad); }
+.s-wait { background: var(--idle-bg); color: var(--idle); }
+.s-skip { background: transparent; color: var(--idle); opacity: .7; }
+.s-blocked { background: var(--bad-bg); color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted); align-items: center; }
+
+.lower { display: grid; gap: 16px; }
+hr.sep { border: 0; border-top: 2px solid var(--line); margin: 0; }
+/* under the quotas — "Coordinator brief" full width; below it its own section "Deadlines, mail, signals": the cards share the width equally,
+   hidden ones (mail without letters, empty "Coming up" and "Infrastructure") take no space. This is reference material: the cards are not tall,
+   the overflow scrolls inside, the card heading stays in place while scrolling */
+.trio { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.trio > .card { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; }
+.trio > .card > h2 { position: sticky; top: -14px; background: var(--panel); padding: 14px 0 6px; margin: -14px 0 0; z-index: 1; }
+.trio > .card.folded { overflow: hidden; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; min-width: 0; display: grid; gap: 12px; align-content: start; }
+.bar { display: grid; gap: 5px; }
+.bar-top { display: flex; justify-content: space-between; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.bar-top span:last-child { color: var(--muted); font-size: 12.5px; }
+.track { height: 10px; background: var(--idle-bg); border-radius: 999px; overflow: hidden; }
+.fill { height: 100%; border-radius: 999px; background: var(--run); }
+.fill.hi { background: var(--warn); }
+.fill.crit { background: var(--bad); }
+/* "no login": the bar is grey, source/age — a row under the group bars */
+.bar.off { opacity: .55; }
+.bar.off .fill { background: var(--idle); }
+.qsrc { font-size: 11.5px; color: var(--muted); margin: 0; }
+.qbars > .qsrc, .qbars > .hint { grid-column: 1 / -1; }   /* the source caption spans the whole width of the group, not the column of the first bar */
+.hint { font-size: 12.5px; color: var(--muted); margin: 0; }
+.qstale { color: var(--warn); font-weight: 600; }
+/* quotas in the header: a short row of mini-bars; a click — the "Quotas and limits" card with captions and manual entry */
+.hq { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 4px 8px; margin: 0; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.hq:hover { background: var(--panel-2); }
+.hq-g { display: flex; align-items: center; gap: 10px; }
+.hq-n { color: var(--muted); font-weight: 600; }
+.hq-b { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hq-b .track { display: inline-block; width: 40px; height: 6px; background: var(--line); }
+.hq-x { color: var(--muted); }
+.hq-b { position: relative; }
+.hq-b[data-tip]:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 0; z-index: 40; min-width: 240px; white-space: pre-line; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); box-shadow: 0 6px 18px rgba(0, 0, 0, .18); font-size: 12.5px; font-weight: 400; line-height: 1.45; pointer-events: none; }
+.steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.step { font-size: 12.5px; padding: 4px 9px; border-radius: 6px; }
+ul.up { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+ul.up li { display: grid; grid-template-columns: 112px 1fr; gap: 10px; font-size: 13.5px; }
+ul.up .w { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; padding-top: 1px; }
+ul.sig { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+ul.sig li { display: grid; grid-template-columns: 50px 1fr; gap: 8px; font-size: 13px; }
+ul.sig .w { color: var(--muted); font-family: var(--f-mono); font-size: 12px; }
+ul.sig .f { font-family: var(--f-mono); font-size: 12.5px; overflow-wrap: anywhere; }
+ul.sig .who { color: var(--muted); font-size: 12.5px; }
+ul.sig .sig-body { display: grid; gap: 3px; min-width: 0; }
+ul.sig .sig-who { font-weight: 600; font-size: 13px; }
+ul.sig li + li { border-top: 1px solid var(--line); padding-top: 6px; }
+ul.mail { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+ul.mail li { font-size: 13px; display: grid; gap: 2px; }
+ul.mail .p { font-weight: 600; }
+ul.mail .n { color: var(--warn); font-variant-numeric: tabular-nums; font-weight: 600; }
+ul.mail .f { font-family: var(--f-mono); font-size: 12px; overflow-wrap: anywhere; white-space: pre-line; color: var(--muted); }
+ul.mail .m { color: var(--muted); font-size: 12.5px; }
+#brief .b-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+#brief .b-title { font-weight: 600; }
+#brief .b-v { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--idle-bg); }
+#brief .b-v.ok { background: color-mix(in srgb, var(--run) 18%, transparent); }
+#brief .b-v.warn { background: color-mix(in srgb, var(--warn) 22%, transparent); }
+#brief .b-v.fail { background: color-mix(in srgb, var(--bad) 20%, transparent); }
+#brief .b-v.long { flex-basis: 100%; border-radius: 8px; padding: 4px 10px; font-size: 13px; line-height: 1.4; }
+#brief ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 5px; font-size: 14.5px; line-height: 1.45; }
+#brief .b-next, #brief .b-ask { margin-top: 8px; font-size: 13.5px; }
+#brief .b-ask { font-weight: 600; }
+/* brief full width: the latest brief of each project as a cell, cells in a row (3-4 on a wide screen) */
+#brief .b-list { display: grid; gap: 12px;   /* no scrolling of its own (24.11): the wheel always scrolls the page; cells of one row are one height */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+#brief .b-item { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+#brief .b-item:not(.latest) { opacity: .8; }
+#brief .b-item:not(.latest) .b-ask { font-weight: 400; color: var(--muted); }
+#brief details.b-older summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); padding: 2px 0; }
+#brief details.b-older[open] summary { margin-bottom: 10px; }
+/* a long brief is collapsed by height: items are cut with a soft edge, "Show all ▾" expands it (the browser remembers the choice, pult.briefOpen) */
+#brief .b-item.clamp ul { max-height: 230px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 75%, transparent); mask-image: linear-gradient(#000 75%, transparent); }
+#brief .b-more { margin-top: 6px; padding: 2px 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+#brief .b-more:hover { text-decoration: underline; }
+#brief .b-pager { display: flex; align-items: baseline; gap: 16px; margin-top: 10px; }
+
+ol.log { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
+ol.log li { display: grid; grid-template-columns: 66px 14px 1fr; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 13.5px; align-items: baseline; }
+ol.log li:last-child { border-bottom: 0; }
+ol.log .t { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+ol.log .mk { width: 8px; height: 8px; border-radius: 50%; align-self: center; background: var(--idle); }
+.mk.ok { background: var(--ok); } .mk.fail { background: var(--bad); } .mk.warn { background: var(--warn); } .mk.info { background: var(--run); }
+footer { color: var(--muted); font-size: 12.5px; }
+/* projects on top: tiles of one width, each with "Pause" / "Bring back"; a paused project is paler, with a dashed border */
+.projects { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin: 0; }
+.pchip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 8px 6px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); min-width: 0; }
+.pchip .pn { min-width: 0; }
+.pchip .pcnt { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--warn-bg, #fdf1df); color: var(--warn, #9a5b00); font-size: 12px; font-weight: 600; text-align: center; }
+.pchip.paused { opacity: .62; border-style: dashed; box-shadow: none; }
+/* the footer help — six blocks in a three-column grid, collapsed under "?"; blocks of one width */
+details.help > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); width: max-content; }
+.help-grid { display: grid; gap: 16px 28px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
+.hb-t { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.hb ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--ink); font-size: 13px; line-height: 1.45; }
+@media (max-width: 900px) { .help-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .help-grid { grid-template-columns: 1fr; } }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 13px; }
+
+/* ---- v3: projects, status accents, session archive ---- */
+:root { --project-fallback: #5a6977;
+  --shadow: 0 1px 2px rgba(16,24,32,.07), 0 1px 1px rgba(16,24,32,.04); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --project-fallback: var(--dark-project-fallback); --shadow: none; } }
+:root[data-theme="dark"], :root[data-theme="black"] { --project-fallback: var(--dark-project-fallback); --shadow: none; }
+body { background: var(--bg); }
+.ask, .agent, .srow, .card, ol.log, .empty { box-shadow: var(--shadow); }
+.sec-h { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+.sec-h h2 { margin: 0; font-size: 17px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.sec-h .cnt { font-size: 12.5px; font-weight: 700; min-width: 24px; text-align: center; padding: 1px 8px; border-radius: 999px; background: var(--idle-bg); color: var(--muted); }
+.sec-h .cnt.hot { background: var(--warn); color: #fff; }
+.sec-h .cnt.ok { background: var(--ok); color: #fff; }
+.sec-h .tail { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+.summary { display: flex; flex-wrap: wrap; gap: 8px; }
+.summary a { text-decoration: none; display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); font-size: 13.5px; box-shadow: var(--shadow); }
+.summary a b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.summary a.warn { border-color: var(--warn); } .summary a.warn b { color: var(--warn); }
+.summary a.ok { border-color: var(--ok); } .summary a.ok b { color: var(--ok); }
+.summary a.run b { color: var(--run); }
+.summary a.zero { opacity: .55; box-shadow: none; }
+.proj { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .02em; padding: 1px 7px; border-radius: 5px; vertical-align: 2px; margin-right: 6px; white-space: nowrap;
+  color: var(--pc); background: color-mix(in srgb, var(--pc) 13%, transparent); }
+.proj { --pc: var(--project-fallback); }
+.ask { border-left: 4px solid var(--line); }
+.ask.now { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn-bg) 30%, var(--panel)); }
+.agents { display: grid; gap: 14px; }
+.sub { display: grid; gap: 8px; }
+.sub-h { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.sub-h .n { font-variant-numeric: tabular-nums; }
+.sub-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.agent { border-left: 4px solid var(--line); padding: 9px 12px; gap: 4px; align-content: start; }
+.agent.review { border-left-color: var(--ok); }
+.agent.busy { border-left-color: var(--run); }
+.agent.waiting { border-left-color: var(--warn); }
+.agent .nm { display: block; line-height: 1.5; }
+.agent .nm .hint { margin-left: 6px; }
+.agent .stale { margin-top: 6px; font-size: 12.5px; color: var(--warn); }
+.agent .agent-lock { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--warn); }
+.agent .agent-lock.fail { color: var(--bad); }
+.agent .agent-pause { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--run); }
+.agent .agent-met { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--ok); }
+.agent.locked { border-style: dashed; }
+.ask-top h3 .lock-ico { margin-right: 6px; }
+.ask.stale { border-color: var(--warn); }
+.stale-ask { font-size: 13px; font-weight: 600; color: var(--warn); }
+/* a collapsed card — only the heading and the "not sent" mark; ▾/▸ on the right of the heading, remembered in this browser */
+.ask { position: relative; }
+.ask-top { padding-right: 20px; }
+.ask .fold { position: absolute; top: 12px; right: 10px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1.2; padding: 0 2px; }
+.ask .fold:hover { color: var(--ink); }
+.ask.collapsed { gap: 6px; align-self: start; }
+.ask.collapsed > :not(.ask-top):not(.stale-ask) { display: none; }
+/* collapsed sections and bottom-row cards — only the heading; ▾/▸ before the name, remembered in this browser */
+.sfold { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0 4px 0 0; vertical-align: baseline; }
+.sfold:hover { color: var(--ink); }
+.sec-h h2, .card > h2 { cursor: pointer; user-select: none; }
+section.folded > :not(.sec-h) { display: none !important; }
+section.folded > .sec-h { margin-bottom: 0; }
+.card.folded > :not(h2) { display: none !important; }
+.card.folded > h2 { margin-bottom: 0; }
+.card.folded { align-self: start; }
+.chip { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.review, .chip.ok { background: var(--ok-bg); color: var(--ok); }
+.chip.busy { background: var(--run-bg); color: var(--run); }
+.chip.waiting { background: var(--warn-bg); color: var(--warn); }
+.chip.idle { background: var(--idle-bg); color: var(--idle); }
+.ask-top h3 .ask-run { margin-left: 8px; vertical-align: 2px; }
+.chip.fail { background: var(--bad-bg); color: var(--bad); }
+.agent .sg .chip { font-family: var(--f-ui); }
+.agent.idle { background: var(--panel-2); box-shadow: none; }
+.agent.idle .nm { font-weight: 500; font-size: 13.5px; }
+.agent.idle .tk { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; }
+.agent .act { margin-top: 4px; }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; padding: 2px 6px; }
+button.ghost:hover { border-color: var(--line); color: var(--ink); }
+details.arch { font-size: 13.5px; color: var(--muted); }
+details.arch summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
+details.arch ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+details.arch li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+details.arch li .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+details.arch li .t b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+.srow { border-left: 4px solid var(--line); }
+.srow.st-owner { border-left-color: var(--warn); }
+.srow.st-run { border-left-color: var(--run); }
+.srow.st-blocked { border-left-color: var(--bad); }
+.srow.st-done { border-left-color: var(--ok); }
+/* "Coming up" and "Infrastructure" — the same height as the neighbouring cards of the row (no ceiling of their own) */
+@media (max-width: 520px) {
+  h1 { font-size: 22px; }
+  ul.up li { grid-template-columns: 1fr; gap: 2px; }
+  ol.log li { grid-template-columns: 54px 12px 1fr; }
+}
+</style>
+<script>try { var t = localStorage.getItem("pult.theme"); if (t === "light" || t === "dark" || t === "black") document.documentElement.setAttribute("data-theme", t); } catch (e) { /* theme as in the system */ }
+try { var l = localStorage.getItem("pult.lang"); if (l === "en" || l === "ru") document.documentElement.lang = l; } catch (e) { }
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2E9B57"/><path d="M15.5 48.5L45 19" stroke="#151B22" stroke-width="4.4" stroke-linecap="round"/><circle cx="15.5" cy="48.5" r="6.2" fill="#2E9B57" stroke="#151B22" stroke-width="4.4"/><circle cx="29.5" cy="34.5" r="6.2" fill="#2E9B57" stroke="#151B22" stroke-width="4.4"/><rect x="35" y="8.5" width="20.5" height="20.5" rx="5" fill="#151B22"/><path d="M39.8 18.8l3.6 3.6 6.8-7.6" stroke="#2E9B57" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dashboard <small>projects, agents, branches, queue</small></h1>
+    <div class="stamp"><span class="live" id="live"></span><span id="stamp">Loading…</span><button class="small" type="button" id="lang"></button><button class="small" type="button" id="theme"></button></div>
+    <button class="hq" type="button" id="hq" aria-label="Quotas and limits — details and manual entry"></button>
+  </header>
+  <section id="sec-projects">
+    <div class="sec-h"><h2>Current projects</h2></div>
+    <nav class="projects" id="projects"></nav>
+  </section>
+  <section id="sec-summary">
+    <div class="sec-h"><h2>Summary</h2></div>
+    <nav class="summary" id="summary"></nav>
+  </section>
+  <div class="note" id="note" hidden></div>
+
+  <hr class="sep">
+  <section class="lower">
+    <div class="card wide" id="quota">
+      <h2>Quotas and limits</h2>
+      <form class="qrow" id="quota-form" autocomplete="off">
+        <div class="qcol">
+          <div class="qh">Claude</div>
+          <div class="qbars three" id="max-bars"><p class="hint">No data.</p></div>
+          <div class="qin three">
+            <label>5 h<input id="m-day" type="number" min="0" max="100" step="1" inputmode="numeric"><span class="qcur" id="m-day-cur"></span></label>
+            <label>Week<input id="m-week" type="number" min="0" max="100" step="1" inputmode="numeric"><span class="qcur" id="m-week-cur"></span></label>
+            <label>Fable<input id="m-fable" type="number" min="0" max="100" step="1" inputmode="numeric"><span class="qcur" id="m-fable-cur"></span></label>
+          </div>
+        </div>
+        <div class="qcol">
+          <div class="qh">Devin</div>
+          <div class="qbars two" id="quota-bars"><p class="hint">No data.</p></div>
+          <div class="qin two">
+            <label>Day<input id="q-day" type="number" min="0" max="100" step="1" inputmode="numeric"><span class="qcur" id="q-day-cur"></span></label>
+            <label>Week<input id="q-week" type="number" min="0" max="100" step="1" inputmode="numeric"><span class="qcur" id="q-week-cur"></span></label>
+          </div>
+        </div>
+        <div class="qcol qsave"><button class="primary" type="submit">Save</button></div>
+      </form>
+      <p class="hint" id="quota-at"></p>
+    </div>
+    <div class="card wide" id="brief"><h2>Coordinator brief</h2><p class="hint">A short brief on the latest pass will appear here.</p></div>
+  </section>
+
+  <section id="sec-aux">
+    <div class="sec-h"><h2>Deadlines, mail, signals</h2></div>
+    <div class="trio">
+    <div class="card" id="infra" hidden><h2>Infrastructure</h2><p class="hint">No data.</p></div>
+    <div class="card" id="upcoming" hidden><h2>Coming up</h2><p class="hint">No data.</p></div>
+    <div class="card" id="mail" hidden><h2>Coordinator mail</h2><p class="hint">No data.</p></div>
+    <div class="card" id="signals"><h2>Agent signals</h2><p class="hint">No data.</p></div>
+    </div>
+  </section>
+
+  <section id="sec-asks">
+    <div class="sec-h"><h2>Needed from the owner</h2><span class="cnt" id="cnt-asks"></span></div>
+    <div id="asks"><div class="empty">Texts for agents and decisions waiting for you will appear here.</div></div>
+  </section>
+
+  <section id="sec-devin">
+    <div class="sec-h"><h2>Devin sessions</h2><span class="cnt" id="cnt-devin"></span><span class="tail" id="tail-devin"></span></div>
+    <div class="agents" id="agents-devin"><div class="empty">Devin sessions will appear here.</div></div>
+  </section>
+
+  <section id="sec-code">
+    <div class="sec-h"><h2>Claude Code sessions</h2><span class="cnt" id="cnt-code"></span><span class="tail" id="tail-code"></span></div>
+    <div class="agents" id="agents-code"><div class="empty">Claude Code and Fable sessions will appear here.</div></div>
+    <div id="agents-arch"></div>
+  </section>
+
+  <section id="sec-streams">
+    <div class="sec-h"><h2>Branches: the path to main</h2><span class="cnt" id="cnt-streams"></span></div>
+    <div class="streams" id="streams"><div class="empty">Branches will appear after loading.</div></div>
+    <div class="legend">
+      <span class="pill s-done">✓ done</span>
+      <span class="pill s-run">● running now</span>
+      <span class="pill s-owner">! waiting for you</span>
+      <span class="pill s-fail">✗ remarks, being fixed</span>
+      <span class="pill s-wait">○ ahead</span>
+    </div>
+  </section>
+
+  <section id="sec-log">
+    <div class="sec-h"><h2>What happened</h2></div>
+    <ol class="log" id="log"><li><span class="t">—</span><span class="mk"></span><span class="hint">The log will appear after loading.</span></li></ol>
+  </section>
+
+  <footer>
+    <details class="help">
+      <summary>? How to use the dashboard</summary>
+      <div class="help-grid">
+      <div class="hb"><div class="hb-t">Texts for sessions</div><ul><li>Copy a text, paste it into the session's chat and press "Sent" — the session becomes "working".</li><li>A sent or finished text stays folded on the card with ✓ and the time; ▸ or a click on its label opens it again, remembered in this browser.</li><li>When the session finishes, it drops a signal into the agents' outbox, and the dashboard marks it done by itself.</li><li>A session without a signal has a "Done" button: press it yourself when the pass is over.</li><li>▾ in a card header folds the card to its title, ▸ opens it again; whole sections fold the same way.</li><li>The theme button in the header cycles auto → light → dark → black; the choice is remembered in this browser.</li><li>Paths in texts (underlined with dots) open on click; the ⧉ mark copies the full path. On macOS, a folder click reveals it in Finder instead of opening it.</li><li>A "now" card whose texts wait unsent for a day or more is marked "! not sent".</li></ul></div>
+      <div class="hb"><div class="hb-t">A session that is done</div><ul><li>Type "board" in its coordinator's chat — the coordinator checks the pass and archives the session.</li><li>If it waits for more than a day, it is highlighted. If you know the pass is already checked, press "Checked — archive".</li><li>"Archive" on a free session removes it from the list; bring it back from "Session archive".</li><li>A one-shot session goes to the archive by itself when its DONE signal arrives.</li></ul></div>
+      <div class="hb"><div class="hb-t">Your own steps</div><ul><li>Finished one yourself — press "Did it". The block stays visible with ✓ and the time.</li><li>The card closes by itself when all of its texts are marked or sent; "Did it" at the bottom marks the whole card.</li><li>In a card with steps, "Passed" opens the next step; the last one closes the card.</li></ul></div>
+      <div class="hb"><div class="hb-t">Locked cards</div><ul><li>🔒 — the card waits for another card, for an earlier text of the same session or for the session to finish its current text. It opens by itself.</li><li>Red — a condition failed (the review returned REJECTED, say). The coordinator rewrites the card.</li><li>"Open out of turn" — when the order is wrong. It asks for confirmation and goes to the log.</li><li>A follow-up or an amendment for a running session is not locked: it can be sent at once. A follow-up is a new task with its own report and signal; an amendment corrects the current task and keeps the same signal.</li></ul></div>
+      <div class="hb"><div class="hb-t">Done cards</div><ul><li>A card brought back from "Done recently" opens its texts once.</li><li>Brought it back by mistake — press "Back to done".</li></ul></div>
+      <div class="hb"><div class="hb-t">Quotas</div><ul><li>You type the Devin quota (shared by all models) and Fable's weekly window in the quota cards at the top.</li><li>The Claude limits fill in by themselves if Claude Code passes them to its status line; typed values stay until a newer automatic value arrives.</li><li>Coordinators only read the quotas.</li></ul></div>
+      </div>
+    </details>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+  const LANG_KEY = "pult.lang";
+  const LANGS = ["en", "ru"];
+  const I18N = {
+    "en": {
+      "s001": "done",
+      "s002": "blocked",
+      "s003": "waiting",
+      "s004": "waiting for you",
+      "s005": "running",
+      "s006": "Rollout",
+      "s007": "To main",
+      "s008": "Lab",
+      "s009": "Code and review",
+      "s010": "done — waiting for the coordinator’s check",
+      "s011": "waiting for the next step",
+      "s012": "free",
+      "s013": "working",
+      "s014": "Free",
+      "s015": "Waiting for the next step",
+      "s016": "Working",
+      "s017": "Done — waiting for the coordinator’s check",
+      "s018": "● black",
+      "s019": "☾ dark",
+      "s020": "☀ light",
+      "s021": "◐ theme: auto",
+      "s022": "Page theme: auto (as in the system) → light → dark → black (for OLED screens)",
+      "s023": "Expand / collapse text",
+      "s024": "Collapse / expand",
+      "s025": "reset ",
+      "s026": "Could not save: ",
+      "s027": "The card changed — look again",
+      "s028": "I open: ",
+      "s029": "The opening will work after restarting the remote control - the path has been copied",
+      "s030": "error",
+      "s031": "Didn't open: ",
+      "s032": "The server is not answering",
+      "s033": "Click - copy: ",
+      "s034": "Click to open: ",
+      "s035": "Copy path",
+      "s036": "Copy path: ",
+      "s037": "Text is selected — copy it by hand (Ctrl+C)",
+      "s038": "Copied",
+      "s039": ".\nThe card must be rewritten by the coordinator. Still open out of turn?",
+      "s040": "Condition NOT met: ",
+      "s041": ".\nThe texts will be available immediately; this will be recorded in the log.",
+      "s042": "Open out of turn?\nExpectation: ",
+      "s043": "Open out of turn: ",
+      "s044": "Card opened out of turn",
+      "s045": "Returned: ",
+      "s046": "Step returned: ",
+      "s047": "Made: ",
+      "s048": "Step completed: ",
+      "s049": "Text returned",
+      "s050": "Step returned",
+      "s051": "Noted",
+      "s052": "Step marked - next one open",
+      "s053": "agent",
+      "s054": "Done: ",
+      "s055": "Noted. Write to the coordinator in the “remote” chat",
+      "s056": "» hand-finished?\n",
+      "s057": "\" No.\nMark \"",
+      "s058": "Signal \"",
+      "s059": "The conditions of other cards “:signal” and “:approved” will not open from this - only a real signal opens them.",
+      "s060": " (waited ",
+      "s061": "Manually finished, no signal: ",
+      "s062": "Marked by hand. Write to the coordinator in the “remote” chat",
+      "s063": "From the archive: ",
+      "s064": "To the archive: ",
+      "s065": "Session returned",
+      "s066": "Session in the archive",
+      "s067": "Checked, archived: ",
+      "s068": "amendment",
+      "s069": "follow-up",
+      "s070": "Texts for agents and decisions waiting for you will appear here.",
+      "s071": "Nothing is needed from the owner right now.",
+      "s072": "Collapse / expand the card",
+      "s073": "The card is waiting for another step",
+      "s074": "→ in the current session",
+      "s075": " days",
+      "s076": "! not sent ",
+      "s077": [
+        "! not sent %d day.",
+        "! not sent %d days."
+      ],
+      "s078": "Where: ",
+      "s079": ". The coordinator must rewrite the card.",
+      "s080": "✗ Condition not met: ",
+      "s081": "🔒 There is text in the queue: ",
+      "s082": " - will open on its own.",
+      "s083": "🔒Waiting: ",
+      "s084": "Open out of turn ",
+      "s085": " — will open when the condition is met.",
+      "s086": "Texts: ",
+      "s087": "Back",
+      "s088": "Undo step",
+      "s089": " - made ",
+      "s090": " - passed ",
+      "s091": "Text",
+      "s092": "Step",
+      "s093": ": at first ",
+      "s094": "→ in the current session · ",
+      "s095": "existing session",
+      "s096": "new session",
+      "s097": "✓ sent ",
+      "s098": "Copy",
+      "s099": "Did it",
+      "s100": "Passed",
+      "s101": "Sent",
+      "s102": " - will open in order when this step is completed (“Passed”, the session text has “Sent”).",
+      "s103": "Hidden steps: ",
+      "s104": "Back to done",
+      "s105": "Made recently: ",
+      "s106": "Claude Code and Fable sessions will appear here.",
+      "s107": "Devin sessions will appear here.",
+      "s108": ", free ",
+      "s109": "total ",
+      "s110": "Sessions archive: ",
+      "s111": "\narchived with ",
+      "s112": "week",
+      "s113": "5 hours",
+      "s114": "Click - to card",
+      "s115": "Card closed: text sent to session",
+      "s116": "The session code is the same in the “Session name” line of the texts",
+      "s117": "With ",
+      "s118": "✓ condition is met - the following coordinator text is needed",
+      "s119": "🔒 is waiting: ",
+      "s120": " · text sent to session",
+      "s121": "card: ",
+      "s122": " (amendments: ",
+      "s123": " + amendment ",
+      "s124": "waiting for signal: ",
+      "s125": ") to ",
+      "s126": "⏸ limit Claude (",
+      "s127": "if you reach ai-review, wait for reset",
+      "s128": "session remains until reset",
+      "s129": " h",
+      "s130": "usually takes ~",
+      "s131": " h - look into the chat",
+      "s132": "no signal ",
+      "s133": "signal: ",
+      "s134": "Ready",
+      "s135": "passage completed",
+      "s136": "Done without a signal",
+      "s137": "In case the agent has finished and there is no signal",
+      "s138": "Checked — archive",
+      "s139": "noted ",
+      "s140": "awaiting verification ",
+      "s141": [
+        "waiting for verification for %d day.",
+        "waiting for verification for %d days."
+      ],
+      "s142": "Archive",
+      "s143": "On pause",
+      "s144": "No open cards",
+      "s145": "Open cards: ",
+      "s146": ": project entries are hidden",
+      "s147": "On pause with ",
+      "s148": "\"to take a break?\nHis cards, sessions, threads, conclusions and mail will be hidden from the page and from the summary. The data does not change; “Return” will show everything again.",
+      "s149": "Put the project \"",
+      "s150": "Project returned: ",
+      "s151": "Project on pause: ",
+      "s152": "» returned",
+      "s153": "Project \"",
+      "s154": "» on pause",
+      "s155": " (Now - ",
+      "s156": "needed from the owner",
+      "s157": "not sent for more than 24 hours",
+      "s158": "in the ongoing sessions (addition, amendment)",
+      "s159": "waiting for coordinator's check",
+      "s160": "work",
+      "s161": ") - can wait for reset",
+      "s162": ", up to ",
+      "s163": "work when the limit is exhausted Claude (",
+      "s164": "work without a signal longer than usual - check the chat",
+      "s165": "🔒 waiting for another step: ",
+      "s166": "condition is met: ",
+      "s167": "text is ready: ",
+      "s168": "waiting for the next step",
+      "s169": "branches in progress",
+      "s170": "unread messages to coordinators",
+      "s171": " (without mark: ",
+      "s172": "mark not recognized: ",
+      "s173": "didn't read ",
+      "s174": "Didn’t read: the coordinator has not yet marked the version in his status - he will read the “New” block on the next “remote” move.",
+      "s175": "\"(explanation - after the bracket or dash). ",
+      "s176": "The mark is not recognized: a separate line “Rules: v” is needed in the project status",
+      "s177": "Usually the coordinator will correct the “remote control” himself on the next move; hangs longer - write to him.",
+      "s178": ": read everything",
+      "s179": "rules v",
+      "s180": "NEEDS DECISION / FAILED signals",
+      "s181": "Now: -",
+      "s182": "Now: ",
+      "s183": "Numbers from 0 to 100 are needed",
+      "s184": "The numbers did not change",
+      "s185": "Claude limits saved",
+      "s186": "Devin quota saved",
+      "s187": "Quotas and limits saved",
+      "s188": "The values changed on the server — the form was refreshed and the typed numbers were kept; check and send again",
+      "s189": "Failed to save quotas: ",
+      "s190": "updated to 24.11",
+      "s191": "updated ",
+      "s192": "Now: ",
+      "s193": "The branches will appear after loading.",
+      "s194": "There are no branches in the work.",
+      "s195": "Merged or postponed: ",
+      "s196": "passed - the number is outdated",
+      "s197": "entered manually",
+      "s198": "from Claude Code status bar",
+      "s199": "latest report from the limits page",
+      "s200": "for a long time",
+      "s201": "just now",
+      "s202": " min",
+      "s203": " days",
+      "s204": " back",
+      "s205": "day",
+      "s206": " - long time ago, update",
+      "s207": " And ",
+      "s208": "The limits page is open without logging into your account (",
+      "s209": "The limits page could not be read (",
+      "s210": "unknown",
+      "s211": "reset: ",
+      "s212": "no data",
+      "s213": "unread",
+      "s214": "no entry",
+      "s215": "along with the week",
+      "s216": "Coordinator brief",
+      "s217": "Show all ▾",
+      "s218": "Collapse ▴",
+      "s219": "Further: ",
+      "s220": "More ",
+      "s221": " from ",
+      "s222": "shown ",
+      "s223": "Previously: ",
+      "s224": "A short brief on the latest pass will appear here.",
+      "s225": "Day",
+      "s226": "Week",
+      "s227": "parsing failed",
+      "s228": "No data.",
+      "s229": "Fields are empty: only non-empty numbers are sent; current values ​​are next to the fields.",
+      "s230": "Infrastructure",
+      "s231": "Coming up",
+      "s232": "Coordinator mail",
+      "s233": "in status/%s.md there is no line “Read until: YYYYMMDD-HHMM”",
+      "s234": " files",
+      "s235": " · read everything (",
+      "s236": " · read before ",
+      "s237": "Messages in coord/to-… that the coordinator did not mark as read in his status. The line “Read until: YYYYMMDD-HHMM” moves the mark.",
+      "s238": "Agent signals",
+      "s239": "session not found",
+      "s240": "without STATUS line",
+      "s241": "The last 10 files of the signals folder for two days, new ones on top.",
+      "s242": "There have been no new signals for two days.",
+      "s243": "The log will appear after loading.",
+      "s244": "No events yet.",
+      "s245": "Loading…",
+      "s246": " · in touch ",
+      "s247": "Changed: ",
+      "s248": "The last coordinator entry was not applied (",
+      "p_minutes_ago": ["%d minute ago", "%d minutes ago"],
+      "p_hours_ago": ["%d hour ago", "%d hours ago"],
+      "p_days_ago": ["%d day ago", "%d days ago"],
+      "p_texts_locked": ["%d text — will open when the condition is met.", "%d texts — will open when the condition is met."],
+      "p_steps_hidden": ["%d hidden step — will open in order when this step is completed.", "%d hidden steps — will open in order when this step is completed."],
+      "p_done_recent": ["Done recently: %d", "Done recently: %d"],
+      "p_sessions_archive": ["Session archive: %d", "Session archive: %d"],
+      "p_amendments": [" (amendment: %d)", " (amendments: %d)"],
+      "p_open_cards": ["Open card: %d", "Open cards: %d"],
+      "p_branches_active": ["branch in progress", "branches in progress"],
+      "p_streams_done": ["Merged or postponed: %d", "Merged or postponed: %d"],
+      "p_mail_files": ["%d file", "%d files"],
+      "p_mail_unread": ["unread message to coordinators", "unread messages to coordinators"],
+      "p_bad_signals": ["NEEDS DECISION / FAILED signal", "NEEDS DECISION / FAILED signals"],
+      "p_texts_to_paste": ["Text to paste: %d", "Texts to paste: %d"],
+      "e_sent_no_session": "Sent click {aid}: there is no session {agent} on the dashboard",
+      "e_followup_no_signal": "follow-up {label} has no signal= of its own — the coordinator must fix the card",
+      "e_followup_overlap": "the follow-up signal {signal} overlaps the session's expected {expected} or one is a prefix of the other — the coordinator must fix the card",
+      "e_amend_signal": "the amendment signal {signal} differs from the session's expected {expected} — a correction waits for the same signal",
+      "c_unlock_fail": "Condition NOT met: {why}.\nThe coordinator must rewrite the card. Open out of turn anyway?",
+      "c_unlock_wait": "Open out of turn?\nExpected: {why}.\nThe texts will become available immediately; this will be recorded in the log.",
+      "c_done_no_sig": "There is no signal \"{sig}\". Mark \"{name}\" as finished by hand?\nThe :signal and :approved conditions of other cards will not open from this — only a real signal opens them.",
+      "c_pause_project": "Put project \"{name}\" on pause?\nIts cards, sessions, branches, briefs and mail will be hidden from the page and the digest. Data is not changed; \"Bring back\" shows everything again.",
+      "u_marked_done": "Marked done",
+      "u_returned_list": "Returned to the list",
+      "u_followup_sent": " — follow-up sent; waiting for its own signal",
+      "u_amend_sent": " — amendment sent; waiting for the same signal",
+      "u_working": " — working",
+      "u_open_out_of_turn": "Open out of turn",
+      "u_texts_to_paste": "Texts to paste: ",
+      "u_malformed": "Malformed entry",
+      "u_server_offline": "The dashboard server is not answering. Start it with start-pult.cmd in the dashboard folder — the page will pick it up by itself.",
+      "u_server_error": "Server error: ",
+      "r_unknown_condition": "{rid}: an unknown condition",
+      "r_not_on_board": "{rid} is not on the board — condition not met",
+      "r_not_done": "{rid} is not done",
+      "r_not_checked": "the pass on {rid} is not checked by the coordinator yet",
+      "r_no_text_signal": "{rid} has no text with a signal",
+      "r_not_sent": "{rid} is not sent",
+      "r_no_signal": "no signal of {rid}",
+      "r_status_not_recognized": "status not recognized",
+      "r_no_verdict_status": "no verdict in REVIEW (status {status})",
+      "r_no_verdict": "no verdict in REVIEW",
+      "r_archived": "{rid} is in the archive — condition not met ({why})",
+      "r_session_working": "session «{name}» finishes its current text (working now)",
+      "r_first": "first {what}",
+      "e_open_network": "network or device path outside the dashboard workspace — copy the path with the icon",
+      "e_open_cannot": "this path cannot be opened — copy it with the icon",
+      "e_open_not_absolute": "the path is not absolute",
+      "e_open_missing": "no such file or folder",
+      "e_open_outside": "outside the dashboard workspace",
+      "e_open_not_file": "not a file",
+      "e_open_ext": "files {ext} cannot be opened — copy the path with the icon",
+      "e_open_failed": "could not open it — copy the path with the icon",
+      "e_invalid_path": "invalid path",
+      "e_internal": "internal server error",
+      "e_conflict": "{path}: version {current}, expected {expected}",
+      "e_card_locked": "card {aid} is locked: {why}. If the order is wrong — \"Open out of turn\"",
+      "e_first_order": "first {what}: one session's texts go in order. If the order is wrong — \"Open out of turn\"",
+      "l_working": "Working: {name} — {task}",
+      "l_done": "Done: {name}",
+      "l_archived": "Archived: {name}",
+      "l_restored": "Restored: {name}",
+      "l_sent": "Sent: {name} — {task}",
+      "l_sent_followup": "Sent as a follow-up: {name} — {task}",
+      "l_sent_amend": "Sent as an amendment: {name} — {task}",
+      "l_signal": "Signal: {name} — {file}",
+      "l_signal_kept": "Signal: {name} — {file} (one-shot session kept: status is not DONE)",
+      "l_signal_auto": "Signal: {name} — {file} (archived by itself)",
+      "l_opened": "Opened: {id} — {title} ({why})",
+      "l_checked": "Pass checked by the coordinator: {id} — {title}",
+      "l_checked_arch": "Pass checked by the coordinator: {id} — {title} (the card is already archived)",
+      "l_cond_fail": "Condition not met: {id} — {title} ({why}); the coordinator is to rewrite the card",
+      "langShort": "EN",
+      "langTitle": "Language: English / Russian",
+      "x_title": "Dashboard",
+      "x_hq_aria": "Quotas and limits — details and manual entry",
+      "x_subtitle": "projects, agents, branches, queue",
+      "x_loading": "Loading…",
+      "x_projects": "Current projects",
+      "x_summary": "Summary",
+      "x_quota": "Quotas and limits",
+      "x_no_data": "No data.",
+      "x_5h": "5 h",
+      "x_week": "Week",
+      "x_day": "Day",
+      "x_save": "Save",
+      "x_brief": "Coordinator brief",
+      "x_brief_empty": "A short brief on the latest pass will appear here.",
+      "x_aux": "Deadlines, mail, signals",
+      "x_infra": "Infrastructure",
+      "x_upcoming": "Coming up",
+      "x_mail": "Coordinator mail",
+      "x_signals": "Agent signals",
+      "x_owner": "Needed from the owner",
+      "x_owner_empty": "Texts for agents and decisions waiting for you will appear here.",
+      "x_devin": "Devin sessions",
+      "x_devin_empty": "Devin sessions will appear here.",
+      "x_code": "Claude Code sessions",
+      "x_code_empty": "Claude Code and Fable sessions will appear here.",
+      "x_streams": "Branches: the path to main",
+      "x_streams_empty": "Branches will appear after loading.",
+      "x_leg_done": "✓ done",
+      "x_leg_run": "● running now",
+      "x_leg_owner": "! waiting for you",
+      "x_leg_fail": "✗ remarks, being fixed",
+      "x_leg_wait": "○ ahead",
+      "x_log": "What happened",
+      "x_log_empty": "The log will appear after loading.",
+      "h001": "? How to use the dashboard",
+      "h002": "Texts for sessions",
+      "h003": "A session that is done",
+      "h004": "Your own steps",
+      "h005": "Locked cards",
+      "h006": "Done cards",
+      "h007": "Quotas",
+      "h008": "Copy a text, paste it into the session's chat and press \"Sent\" — the session becomes \"working\".",
+      "h009": "A sent or finished text stays folded on the card with ✓ and the time; ▸ or a click on its label opens it again, remembered in this browser.",
+      "h010": "When the session finishes, it drops a signal into the agents' outbox, and the dashboard marks it done by itself.",
+      "h011": "A session without a signal has a \"Done\" button: press it yourself when the pass is over.",
+      "h012": "▾ in a card header folds the card to its title, ▸ opens it again; whole sections fold the same way.",
+      "h013": "The theme button in the header cycles auto → light → dark → black; the choice is remembered in this browser.",
+      "h014": "Paths in texts (underlined with dots) open on click; the ⧉ mark copies the full path. On macOS, a folder click reveals it in Finder instead of opening it.",
+      "h015": "A \"now\" card whose texts wait unsent for a day or more is marked \"! not sent\".",
+      "h016": "Type \"board\" in its coordinator's chat — the coordinator checks the pass and archives the session.",
+      "h017": "If it waits for more than a day, it is highlighted. If you know the pass is already checked, press \"Checked — archive\".",
+      "h018": "\"Archive\" on a free session removes it from the list; bring it back from \"Session archive\".",
+      "h019": "A one-shot session goes to the archive by itself when its DONE signal arrives.",
+      "h020": "Finished one yourself — press \"Did it\". The block stays visible with ✓ and the time.",
+      "h021": "The card closes by itself when all of its texts are marked or sent; \"Did it\" at the bottom marks the whole card.",
+      "h022": "In a card with steps, \"Passed\" opens the next step; the last one closes the card.",
+      "h023": "🔒 — the card waits for another card, for an earlier text of the same session or for the session to finish its current text. It opens by itself.",
+      "h024": "Red — a condition failed (the review returned REJECTED, say). The coordinator rewrites the card.",
+      "h025": "\"Open out of turn\" — when the order is wrong. It asks for confirmation and goes to the log.",
+      "h026": "A follow-up or an amendment for a running session is not locked: it can be sent at once. A follow-up is a new task with its own report and signal; an amendment corrects the current task and keeps the same signal.",
+      "h027": "A card brought back from \"Done recently\" opens its texts once.",
+      "h028": "Brought it back by mistake — press \"Back to done\".",
+      "h029": "You type the Devin quota (shared by all models) and Fable's weekly window in the quota cards at the top.",
+      "h030": "The Claude limits fill in by themselves if Claude Code passes them to its status line; typed values stay until a newer automatic value arrives.",
+      "h031": "Coordinators only read the quotas."
+    },
+    "ru": {
+      "s001": "готово",
+      "s002": "стоп",
+      "s003": "ждёт",
+      "s004": "ждёт тебя",
+      "s005": "идёт",
+      "s006": "Выкат",
+      "s007": "В main",
+      "s008": "Лаба",
+      "s009": "Код и ревью",
+      "s010": "готово — ждёт проверки координатора",
+      "s011": "ждёт следующего шага",
+      "s012": "свободен",
+      "s013": "работает",
+      "s014": "Свободны",
+      "s015": "Ждут следующего шага",
+      "s016": "Работают",
+      "s017": "Готово — ждёт проверки координатора",
+      "s018": "● чёрная",
+      "s019": "☾ тёмная",
+      "s020": "☀ светлая",
+      "s021": "◐ тема: авто",
+      "s022": "Тема страницы: авто (как в системе) → светлая → тёмная → чёрная (для OLED-экранов)",
+      "s023": "Развернуть / свернуть текст",
+      "s024": "Свернуть / развернуть",
+      "s025": "сброс ",
+      "s026": "Не удалось сохранить: ",
+      "s027": "Карточка изменилась — посмотри ещё раз",
+      "s028": "Открываю: ",
+      "s029": "Открытие заработает после перезапуска пульта — путь скопирован",
+      "s030": "ошибка",
+      "s031": "Не открыл: ",
+      "s032": "Сервер не отвечает",
+      "s033": "Щелчок — скопировать: ",
+      "s034": "Щелчок — открыть: ",
+      "s035": "Скопировать путь",
+      "s036": "Скопировать путь: ",
+      "s037": "Текст выделен — скопируй вручную (Ctrl+C)",
+      "s038": "Скопировано",
+      "s039": ".\nКарточку должен переписать координатор. Всё равно открыть вне очереди?",
+      "s040": "Условие НЕ выполнено: ",
+      "s041": ".\nТексты станут доступны сразу; это запишется в журнал.",
+      "s042": "Открыть вне очереди?\nОжидание: ",
+      "s043": "Открыта вне очереди: ",
+      "s044": "Карточка открыта вне очереди",
+      "s045": "Возвращено: ",
+      "s046": "Шаг возвращён: ",
+      "s047": "Сделано: ",
+      "s048": "Шаг прошёл: ",
+      "s049": "Текст возвращён",
+      "s050": "Шаг возвращён",
+      "s051": "Отмечено",
+      "s052": "Шаг отмечен — следующий открыт",
+      "s053": "агент",
+      "s054": "Готово: ",
+      "s055": "Отмечено. Напиши координатору в чат «пульт»",
+      "s056": "» готовой вручную?\n",
+      "s057": "» нет.\nОтметить «",
+      "s058": "Сигнала «",
+      "s059": "Условия других карточек «:signal» и «:approved» от этого не откроются — их открывает только настоящий сигнал.",
+      "s060": " (ждал ",
+      "s061": "Готово вручную, сигнала нет: ",
+      "s062": "Отмечено вручную. Напиши координатору в чат «пульт»",
+      "s063": "Из архива: ",
+      "s064": "В архив: ",
+      "s065": "Сессия возвращена",
+      "s066": "Сессия в архиве",
+      "s067": "Проверено, в архив: ",
+      "s068": "поправка",
+      "s069": "дополнение",
+      "s070": "Здесь появятся тексты для агентов и решения, которые ждут тебя.",
+      "s071": "Сейчас от владельца ничего не нужно.",
+      "s072": "Свернуть / развернуть карточку",
+      "s073": "Карточка ждёт другого шага",
+      "s074": "→ в идущую сессию",
+      "s075": " дн.",
+      "s076": "! не отправлено ",
+      "s077": [
+        "! не отправлено %d день.",
+        "! не отправлено %d дня.",
+        "! не отправлено %d дней."
+      ],
+      "s078": "Куда: ",
+      "s079": ". Координатор должен переписать карточку.",
+      "s080": "✗ Условие не выполнено: ",
+      "s081": "🔒 Есть текст в очереди: ",
+      "s082": " — откроется сама.",
+      "s083": "🔒 Ждёт: ",
+      "s084": "Открыта вне очереди ",
+      "s085": " — откроются, когда условие выполнится.",
+      "s086": "Текстов: ",
+      "s087": "Вернуть",
+      "s088": "Вернуть шаг",
+      "s089": " — сделано ",
+      "s090": " — прошло ",
+      "s091": "Текст",
+      "s092": "Шаг",
+      "s093": ": сначала ",
+      "s094": "→ в идущую сессию · ",
+      "s095": "существующая сессия",
+      "s096": "новая сессия",
+      "s097": "✓ отправлено ",
+      "s098": "Копировать",
+      "s099": "Сделал",
+      "s100": "Прошло",
+      "s101": "Отправил",
+      "s102": " — откроются по порядку, когда этот шаг будет пройден («Прошло», у текста сессии — «Отправил»).",
+      "s103": "Скрыто шагов: ",
+      "s104": "Вернуть в сделанные",
+      "s105": "Сделано недавно: ",
+      "s106": "Здесь будут сессии Claude Code и Fable.",
+      "s107": "Здесь будут сессии Devin.",
+      "s108": ", свободны ",
+      "s109": "всего ",
+      "s110": "Архив сессий: ",
+      "s111": "\nв архиве с ",
+      "s112": "неделя",
+      "s113": "5 ч",
+      "s114": "Щелчок — к карточке",
+      "s115": "Карточка закрыта: текст отправлен сессии",
+      "s116": "Код сессии — тот же в строке «Название сессии» текстов",
+      "s117": "с ",
+      "s118": "✓ условие выполнено — нужен следующий текст координатора",
+      "s119": "🔒 ждёт: ",
+      "s120": " · текст отправлен сессии",
+      "s121": "карточка: ",
+      "s122": " (поправок: ",
+      "s123": " + поправка ",
+      "s124": "ждёт сигнал: ",
+      "s125": ") до ",
+      "s126": "⏸ лимит Claude (",
+      "s127": "если дошла до ai-review — ждёт сброса",
+      "s128": "сессия стоит до сброса",
+      "s129": " ч",
+      "s130": "обычно занимает ~",
+      "s131": " ч — загляни в чат",
+      "s132": "без сигнала ",
+      "s133": "сигнал: ",
+      "s134": "Готово",
+      "s135": "проход закончен",
+      "s136": "Готово без сигнала",
+      "s137": "В случае, если агент закончил, а сигнала нет",
+      "s138": "Проверено — в архив",
+      "s139": "отмечено ",
+      "s140": "ждёт проверки ",
+      "s141": [
+        "ждёт проверки %d день.",
+        "ждёт проверки %d дня.",
+        "ждёт проверки %d дней."
+      ],
+      "s142": "В архив",
+      "s143": "На паузу",
+      "s144": "Открытых карточек нет",
+      "s145": "Открытых карточек: ",
+      "s146": ": записи проекта скрыты",
+      "s147": "На паузе с ",
+      "s148": "» на паузу?\nЕго карточки, сессии, ветки, выводы и почта скроются со страницы и из сводки. Данные не меняются; «Вернуть» покажет всё снова.",
+      "s149": "Поставить проект «",
+      "s150": "Проект возвращён: ",
+      "s151": "Проект на паузе: ",
+      "s152": "» возвращён",
+      "s153": "Проект «",
+      "s154": "» на паузе",
+      "s155": " (сейчас — ",
+      "s156": "нужно от владельца",
+      "s157": "не отправлено дольше суток",
+      "s158": "в идущие сессии (дополнение, поправка)",
+      "s159": "ждут проверки координатора",
+      "s160": "работают",
+      "s161": ") — могут ждать сброса",
+      "s162": ", до ",
+      "s163": "работают при исчерпанном лимите Claude (",
+      "s164": "работают без сигнала дольше обычного — загляни в чат",
+      "s165": "🔒 ждут другой шаг: ",
+      "s166": "условие выполнено: ",
+      "s167": "текст готов: ",
+      "s168": "ждут следующего шага",
+      "s169": "веток в работе",
+      "s170": "непрочитанных сообщений координаторам",
+      "s171": " (без отметки: ",
+      "s172": "отметка не распознана: ",
+      "s173": "не прочли ",
+      "s174": "Не прочли: координатор ещё не отметил версию в своём status — прочтёт блок «Новое» на ближайшем ходе «пульт».",
+      "s175": "» (пояснение — после скобки или тире). ",
+      "s176": "Отметка не распознана: в status проекта нужна отдельная строка «Правила: v",
+      "s177": "Обычно координатор поправит сам на ближайшем ходе «пульт»; висит дольше — напиши ему.",
+      "s178": ": прочли все",
+      "s179": "правила v",
+      "s180": "сигналов NEEDS DECISION / FAILED",
+      "s181": "сейчас: —",
+      "s182": "сейчас: ",
+      "s183": "Нужны числа от 0 до 100",
+      "s184": "Цифры не изменились",
+      "s185": "Лимиты Claude сохранены",
+      "s186": "Квота Devin сохранена",
+      "s187": "Квоты и лимиты сохранены",
+      "s188": "Значения изменились на сервере — форма обновлена, введённые числа сохранены; проверь и отправь ещё раз",
+      "s189": "Не удалось сохранить квоты: ",
+      "s190": "обновлено до 24.11",
+      "s191": "обновлено ",
+      "s192": "Сейчас: ",
+      "s193": "Ветки появятся после загрузки.",
+      "s194": "Веток в работе нет.",
+      "s195": "Слито или отложено: ",
+      "s196": "прошёл — цифра устарела",
+      "s197": "вписано вручную",
+      "s198": "из строки состояния Claude Code",
+      "s199": "последний отчёт со страницы лимитов",
+      "s200": "давно",
+      "s201": "только что",
+      "s202": " мин",
+      "s203": " дн",
+      "s204": " назад",
+      "s205": "день",
+      "s206": " — давно, обнови",
+      "s207": " и ",
+      "s208": "Страница лимитов открыта без входа в аккаунт (",
+      "s209": "Страницу лимитов не удалось прочитать (",
+      "s210": "не известен",
+      "s211": "сброс: ",
+      "s212": "нет данных",
+      "s213": "не прочитано",
+      "s214": "нет входа",
+      "s215": "вместе с неделей",
+      "s216": "Вывод координатора",
+      "s217": "Показать всё ▾",
+      "s218": "Свернуть ▴",
+      "s219": "Дальше: ",
+      "s220": "Ещё ",
+      "s221": " из ",
+      "s222": "показано ",
+      "s223": "Ранее: ",
+      "s224": "Здесь будет короткий вывод по последнему проходу.",
+      "s225": "День",
+      "s226": "Неделя",
+      "s227": "разбор не удался",
+      "s228": "Нет данных.",
+      "s229": "Поля пустые: отправляются только непустые числа; текущие значения — рядом с полями.",
+      "s230": "Инфраструктура",
+      "s231": "Ближайшее",
+      "s232": "Почта координаторов",
+      "s233": "в status/%s.md нет строки «Прочитано до: ГГГГММДД-ЧЧММ»",
+      "s234": " файлов",
+      "s235": " · всё прочитано (",
+      "s236": " · прочитано до ",
+      "s237": "Сообщения в coord/to-…, которые координатор не отметил прочитанными в своём status. Строка «Прочитано до: ГГГГММДД-ЧЧММ» двигает отметку.",
+      "s238": "Сигналы агентов",
+      "s239": "сессия не найдена",
+      "s240": "без строки СТАТУС",
+      "s241": "Последние 10 файлов папки сигналов за двое суток, новые сверху.",
+      "s242": "За двое суток новых сигналов нет.",
+      "s243": "Журнал появится после загрузки.",
+      "s244": "Событий пока нет.",
+      "s245": "Загрузка…",
+      "s246": " · на связи ",
+      "s247": "Изменено: ",
+      "s248": "Последняя запись координатора не применилась (",
+      "p_minutes_ago": ["%d минуту назад", "%d минуты назад", "%d минут назад"],
+      "p_hours_ago": ["%d час назад", "%d часа назад", "%d часов назад"],
+      "p_days_ago": ["%d день назад", "%d дня назад", "%d дней назад"],
+      "p_texts_locked": ["%d текст — откроется, когда условие выполнится.", "%d текста — откроются, когда условие выполнится.", "%d текстов — откроются, когда условие выполнится."],
+      "p_steps_hidden": ["%d скрытый шаг — откроется по порядку, когда этот шаг будет пройден.", "%d скрытых шага — откроются по порядку, когда этот шаг будет пройден.", "%d скрытых шагов — откроются по порядку, когда этот шаг будет пройден."],
+      "p_done_recent": ["Сделано недавно: %d", "Сделано недавно: %d", "Сделано недавно: %d"],
+      "p_sessions_archive": ["Архив сессий: %d", "Архив сессий: %d", "Архив сессий: %d"],
+      "p_amendments": [" (поправка: %d)", " (поправки: %d)", " (поправок: %d)"],
+      "p_open_cards": ["Открытая карточка: %d", "Открытые карточки: %d", "Открытых карточек: %d"],
+      "p_branches_active": ["ветка в работе", "ветки в работе", "веток в работе"],
+      "p_streams_done": ["Слито или отложено: %d", "Слито или отложено: %d", "Слито или отложено: %d"],
+      "p_mail_files": ["%d файл", "%d файла", "%d файлов"],
+      "p_mail_unread": ["непрочитанное сообщение координаторам", "непрочитанных сообщения координаторам", "непрочитанных сообщений координаторам"],
+      "p_bad_signals": ["сигнал NEEDS DECISION / FAILED", "сигнала NEEDS DECISION / FAILED", "сигналов NEEDS DECISION / FAILED"],
+      "p_texts_to_paste": ["Текст для вставки: %d", "Текста для вставки: %d", "Текстов для вставки: %d"],
+      "e_sent_no_session": "Нажатие «Отправил» для {aid}: сессии {agent} нет на пульте",
+      "e_followup_no_signal": "у дополнения {label} нет своего signal= — координатор должен поправить карточку",
+      "e_followup_overlap": "сигнал дополнения {signal} пересекается с ожидаемым {expected} или один является началом другого — координатор должен поправить карточку",
+      "e_amend_signal": "сигнал поправки {signal} отличается от ожидаемого {expected} — поправка ждёт тот же сигнал",
+      "c_unlock_fail": "Условие НЕ выполнено: {why}.\nКоординатор должен переписать карточку. Всё равно открыть вне очереди?",
+      "c_unlock_wait": "Открыть вне очереди?\nОжидание: {why}.\nТексты станут доступны сразу; это запишется в журнал.",
+      "c_done_no_sig": "Сигнала «{sig}» нет. Отметить «{name}» готовой вручную?\nУсловия других карточек «:signal» и «:approved» от этого не откроются — их открывает только настоящий сигнал.",
+      "c_pause_project": "Поставить проект «{name}» на паузу?\nЕго карточки, сессии, ветки, выводы и почта скроются со страницы и из сводки. Данные не меняются; «Вернуть» покажет всё снова.",
+      "u_marked_done": "Отмечено сделанным",
+      "u_returned_list": "Возвращено в список",
+      "u_followup_sent": " — дополнение отправлено; ждём его сигнал",
+      "u_amend_sent": " — поправка отправлена; ждём тот же сигнал",
+      "u_working": " — работает",
+      "u_open_out_of_turn": "Открыть вне очереди",
+      "u_texts_to_paste": "Тексты для вставки: ",
+      "u_malformed": "Повреждённая запись",
+      "u_server_offline": "Сервер пульта не отвечает. Запусти его start-pult.cmd в папке пульта — страница подключится сама.",
+      "u_server_error": "Ошибка сервера: ",
+      "r_unknown_condition": "{rid}: неизвестное условие",
+      "r_not_on_board": "{rid} нет на доске — условие не выполнено",
+      "r_not_done": "{rid} не сделана",
+      "r_not_checked": "проход по {rid} координатор ещё не проверил",
+      "r_no_text_signal": "у {rid} нет текста с сигналом",
+      "r_not_sent": "{rid} не отправлена",
+      "r_no_signal": "сигнала {rid} нет",
+      "r_status_not_recognized": "статус не распознан",
+      "r_no_verdict_status": "нет вердикта в REVIEW (статус {status})",
+      "r_no_verdict": "нет вердикта в REVIEW",
+      "r_archived": "{rid} в архиве — условие не выполнено ({why})",
+      "r_session_working": "сессия «{name}» завершит текущий текст (сейчас работает)",
+      "r_first": "сначала {what}",
+      "e_open_network": "сетевой путь или путь устройства вне рабочей папки пульта — скопируй путь значком",
+      "e_open_cannot": "этот путь нельзя открыть — скопируй его значком",
+      "e_open_not_absolute": "путь не абсолютный",
+      "e_open_missing": "нет такого файла или папки",
+      "e_open_outside": "вне рабочей папки пульта",
+      "e_open_not_file": "не файл",
+      "e_open_ext": "файлы {ext} нельзя открыть — скопируй путь значком",
+      "e_open_failed": "открыть не удалось — скопируй путь значком",
+      "e_invalid_path": "неверный путь",
+      "e_internal": "внутренняя ошибка сервера",
+      "e_conflict": "{path}: версия {current}, ожидалась {expected}",
+      "e_card_locked": "карточка {aid} заперта: {why}. Если порядок неверен — «Открыть вне очереди»",
+      "e_first_order": "сначала {what}: тексты одной сессии идут по порядку. Если порядок неверен — «Открыть вне очереди»",
+      "l_working": "Работает: {name} — {task}",
+      "l_done": "Готово: {name}",
+      "l_archived": "В архиве: {name}",
+      "l_restored": "Возвращена: {name}",
+      "l_sent": "Отправлено: {name} — {task}",
+      "l_sent_followup": "Отправлено вдогонку: {name} — {task}",
+      "l_sent_amend": "Отправлено поправкой: {name} — {task}",
+      "l_signal": "Сигнал: {name} — {file}",
+      "l_signal_kept": "Сигнал: {name} — {file} (одноразовая сессия оставлена: статус не DONE)",
+      "l_signal_auto": "Сигнал: {name} — {file} (сессия ушла в архив сама)",
+      "l_opened": "Открыта: {id} — {title} ({why})",
+      "l_checked": "Проход проверен координатором: {id} — {title}",
+      "l_checked_arch": "Проход проверен координатором: {id} — {title} (карточка уже в архиве)",
+      "l_cond_fail": "Условие не выполнено: {id} — {title} ({why}); карточку должен переписать координатор",
+      "langShort": "RU",
+      "langTitle": "Язык: English / Russian",
+      "x_title": "Пульт",
+      "x_hq_aria": "Квоты и лимиты — подробности и ручной ввод",
+      "x_subtitle": "проекты, агенты, ветки, очередь",
+      "x_loading": "Загрузка…",
+      "x_projects": "Текущие проекты",
+      "x_summary": "Сводка",
+      "x_quota": "Квоты и лимиты",
+      "x_no_data": "Нет данных.",
+      "x_5h": "5 ч",
+      "x_week": "Неделя",
+      "x_day": "День",
+      "x_save": "Сохранить",
+      "x_brief": "Вывод координатора",
+      "x_brief_empty": "Здесь будет короткий вывод по последнему проходу.",
+      "x_aux": "Сроки, почта, сигналы",
+      "x_infra": "Инфраструктура",
+      "x_upcoming": "Ближайшее",
+      "x_mail": "Почта координаторов",
+      "x_signals": "Сигналы агентов",
+      "x_owner": "Нужно от владельца",
+      "x_owner_empty": "Здесь появятся тексты для агентов и решения, которые ждут тебя.",
+      "x_devin": "Сессии Devin",
+      "x_devin_empty": "Здесь будут сессии Devin.",
+      "x_code": "Сессии Claude Code",
+      "x_code_empty": "Здесь будут сессии Claude Code и Fable.",
+      "x_streams": "Ветки: путь до main",
+      "x_streams_empty": "Ветки появятся после загрузки.",
+      "x_leg_done": "✓ пройдено",
+      "x_leg_run": "● идёт сейчас",
+      "x_leg_owner": "! ждёт тебя",
+      "x_leg_fail": "✗ замечания, исправляют",
+      "x_leg_wait": "○ впереди",
+      "x_log": "Что произошло",
+      "x_log_empty": "Журнал появится после загрузки.",
+      "h001": "? Как использовать панель управления",
+      "h002": "Тексты для сессий",
+      "h003": "Сеанс завершен",
+      "h004": "Ваши собственные шаги",
+      "h005": "Заблокированные карты",
+      "h006": "Готовые карты",
+      "h007": "Квоты",
+      "h008": "Скопируйте текст, вставьте его в чат сессии и нажмите «Отправлено» — сессия станет «рабочей».",
+      "h009": "Отправленное или законченное текстовое сообщение остается на карточке свернутым с ✓ и временем; ▸ или щелчок по его метке снова открывает его, запомнив в этом браузере.",
+      "h010": "Когда сеанс завершается, он отправляет сигнал в исходящие ящики агентов, и на информационной панели он сам помечается как выполненный.",
+      "h011": "В сеансе без сигнала есть кнопка «Готово»: нажмите ее самостоятельно, когда проход закончится.",
+      "h012": "▾ в шапке карты складывает карту к заголовку, ▸ открывает ее снова; целые секции складываются одинаково.",
+      "h013": "Кнопка темы в заголовке переключается автоматически → светлая → темная → черная; выбор запоминается в этом браузере.",
+      "h014": "Пути в текстах (подчеркнуты точками) открываются по клику; знак ⧉ копирует полный путь. На macOS щелчок по папке выделяет её в Finder, а не открывает.",
+      "h015": "Карточка «сейчас», тексты которой ждут неотправки в течение дня или более, помечается как «! Не отправлено».",
+      "h016": "Наберите «доска» в чате ее координатора — координатор проверит пропуск и заархивирует сессию.",
+      "h017": "Если ожидание превышает сутки, оно выделяется. Если вы знаете, что пропуск уже проверен, нажмите «Проверено — в архив».",
+      "h018": "«Архив» на бесплатной сессии удаляет ее из списка; верните его из «Архива сеансов».",
+      "h019": "Одноразовая сессия сама отправляется в архив при поступлении сигнала DONE.",
+      "h020": "Закончил сам — нажимай «Сделал». Блок остается видимым благодаря ✓ и времени.",
+      "h021": "Карта закрывается сама, когда все ее тексты отмечены или отправлены; кнопка «Сделал» внизу отмечает всю карту.",
+      "h022": "В карточке с шагами надпись «Пройдено» открывает следующий шаг; последний закрывает карту.",
+      "h023": "🔒 — карточка ожидает другую карточку, более ранний текст того же сеанса или завершения текущего текста сеанса. Он открывается сам по себе.",
+      "h024": "Красный — условие не выполнено (отзыв вернулся, скажем, ОТКЛОНЕН). Координатор переписывает карту.",
+      "h025": "«Открыть вне очереди» — когда заказ неправильный. Он запрашивает подтверждение и переходит в журнал.",
+      "h026": "Продолжение или поправка к текущему сеансу не блокируются: их можно отправить сразу. Последующие действия — это новая задача со своим отчетом и сигналом; поправка корректирует текущую задачу и сохраняет тот же сигнал.",
+      "h027": "Карточка, возвращенная из «Недавно выполнено», открывает текст один раз.",
+      "h028": "Вернул по ошибке — нажимаю «Вернуться к выполнению».",
+      "h029": "Вы вводите квоту Devin (общую для всех моделей) и еженедельное окно Fable в карточках квот вверху.",
+      "h030": "Ограничения Claude заполняются сами собой, если Claude Code передает их в свою строку состояния; введенные значения остаются до тех пор, пока не будет получено новое автоматическое значение.",
+      "h031": "Координаторы только читают квоты."
+    }
+  };
+  let lang = (() => { try { const v = localStorage.getItem(LANG_KEY); return LANGS.includes(v) ? v : "en"; } catch (e) { return "en"; } })();
+  function langForms(key) { return (I18N[lang] && I18N[lang][key]) ?? I18N.en[key] ?? key; }
+  function fillTemplate(s, vars) {
+    const vals = vars || {};
+    return String(s).replace(/[{]([A-Za-z_][A-Za-z0-9_]*)[}]/g, (m, k) => vals[k] != null ? String(vals[k]) : m);
+  }
+  function t(key, vars) {
+    let s = langForms(key);
+    if (Array.isArray(s)) s = s[0];
+    return fillTemplate(s, vars);
+  }
+  function tEn(key, vars) {
+    let s = I18N.en[key] ?? key;
+    if (Array.isArray(s)) s = s[0];
+    return fillTemplate(s, vars);
+  }
+  function pluralIndex(n) {
+    n = Math.abs(Number(n) || 0);
+    if (lang === "ru") {
+      const a = n % 10, b = n % 100;
+      return a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2;
+    }
+    return n === 1 ? 0 : 1;
+  }
+  function plural(key, n, vars) {
+    const forms = langForms(key);
+    const s = Array.isArray(forms) ? forms[Math.min(pluralIndex(n), forms.length - 1)] : forms;
+    return fillTemplate(s, Object.assign({}, vars || {}, { n })).replace(/%d/g, String(n));
+  }
+  function serverReason(s) {
+    let out = String(s || "");
+    if (!out || lang !== "ru") return out;
+    out = out.replace(/([^\s;]+) is in the archive — condition not met \(([^()]*)\)/g,
+      (m, rid, why) => t("r_archived", { rid, why: serverReason(why) }));
+    out = out.replace(/([^\s;]+): an unknown condition/g, (m, rid) => t("r_unknown_condition", { rid }));
+    out = out.replace(/([^\s;]+) is not on the board — condition not met/g, (m, rid) => t("r_not_on_board", { rid }));
+    out = out.replace(/([^\s;]+) is not done/g, (m, rid) => t("r_not_done", { rid }));
+    out = out.replace(/the pass on ([^\s;]+) is not checked by the coordinator yet/g, (m, rid) => t("r_not_checked", { rid }));
+    out = out.replace(/([^\s;]+) has no text with a signal/g, (m, rid) => t("r_no_text_signal", { rid }));
+    out = out.replace(/([^\s;]+) is not sent/g, (m, rid) => t("r_not_sent", { rid }));
+    out = out.replace(/no signal of ([^\s;]+)/g, (m, rid) => t("r_no_signal", { rid }));
+    out = out.replace(/no verdict in REVIEW \(status ([^)]+)\)/g, (m, status) => t("r_no_verdict_status", { status }));
+    out = out.replace(/no verdict in REVIEW/g, () => t("r_no_verdict"));
+    out = out.replace(/status not recognized/g, () => t("r_status_not_recognized"));
+    out = out.replace(/session «([^»]+)» finishes its current text \(working now\)/g, (m, name) => t("r_session_working", { name }));
+    out = out.replace(/(^|;\s*)first\s+([^;]+)/g, (m, prefix, what) => prefix + t("r_first", { what }));
+    return out;
+  }
+  function serverError(msg) {
+    const s = String(msg || "");
+    if (!s) return s;
+    const exact = {
+      "invalid path": "e_invalid_path", "internal server error": "e_internal",
+      "network or device path outside the dashboard workspace — copy the path with the icon": "e_open_network",
+      "this path cannot be opened — copy it with the icon": "e_open_cannot",
+      "the path is not absolute": "e_open_not_absolute", "no such file or folder": "e_open_missing",
+      "outside the dashboard workspace": "e_open_outside", "not a file": "e_open_not_file",
+      "could not open it — copy the path with the icon": "e_open_failed"
+    };
+    if (exact[s]) return t(exact[s]);
+    let m;
+    if ((m = s.match(/^(.+): version (\d+), expected (\d+)$/))) return t("e_conflict", { path: m[1], current: m[2], expected: m[3] });
+    if ((m = s.match(/^card ([^ ]+) is locked: (.*)\. If the order is wrong — "Open out of turn"$/)))
+      return t("e_card_locked", { aid: m[1], why: serverReason(m[2]) });
+    if ((m = s.match(/^first (.*): one session's texts go in order\. If the order is wrong — "Open out of turn"$/)))
+      return t("e_first_order", { what: serverReason(m[1]) });
+    if ((m = s.match(/^files (.*?) cannot be opened — copy the path with the icon$/))) return t("e_open_ext", { ext: m[1] });
+    if ((m = s.match(/^Sent click ([^:]+): there is no session ([^ ]+) on the dashboard$/)))
+      return t("e_sent_no_session", { aid: m[1], agent: m[2] });
+    if ((m = s.match(/^follow-up (.+?) has no signal= of its own — the coordinator must fix the card$/)))
+      return t("e_followup_no_signal", { label: m[1] });
+    if ((m = s.match(/^the follow-up signal (.+?) overlaps the session's expected (.+?) or one is a prefix of the other — the coordinator must fix the card$/)))
+      return t("e_followup_overlap", { signal: m[1], expected: m[2] });
+    if ((m = s.match(/^the amendment signal (.+?) differs from the session's expected (.+?) — a correction waits for the same signal$/)))
+      return t("e_amend_signal", { signal: m[1], expected: m[2] });
+    return s;
+  }
+  function logText(s) {
+    const x = String(s || "");
+    if (!x || lang !== "ru") return x;
+    let m, parts;
+    const split2 = (prefix) => {
+      const rest = x.slice(prefix.length), cut = rest.indexOf(" — ");
+      return cut < 0 ? null : [rest.slice(0, cut), rest.slice(cut + 3)];
+    };
+    if (x.startsWith("Sent as a follow-up: ") && (parts = split2("Sent as a follow-up: "))) return t("l_sent_followup", { name: parts[0], task: parts[1] });
+    if (x.startsWith("Sent as an amendment: ") && (parts = split2("Sent as an amendment: "))) return t("l_sent_amend", { name: parts[0], task: parts[1] });
+    if (x.startsWith("Sent: ") && (parts = split2("Sent: "))) return t("l_sent", { name: parts[0], task: parts[1] });
+    if (x.startsWith("Working: ") && (parts = split2("Working: "))) return t("l_working", { name: parts[0], task: parts[1] });
+    if ((m = x.match(/^Signal: (.*?) — (.*?) \(one-shot session kept: status is not DONE\)$/))) return t("l_signal_kept", { name: m[1], file: m[2] });
+    if ((m = x.match(/^Signal: (.*?) — (.*?) \(archived by itself\)$/))) return t("l_signal_auto", { name: m[1], file: m[2] });
+    if ((m = x.match(/^Signal: (.*?) — (.*)$/))) return t("l_signal", { name: m[1], file: m[2] });
+    if ((m = x.match(/^Opened: (.*?) — (.*?) \((.*)\)$/))) return t("l_opened", { id: m[1], title: m[2], why: serverReason(m[3]) });
+    if ((m = x.match(/^Pass checked by the coordinator: (.*?) — (.*?) \(the card is already archived\)$/))) return t("l_checked_arch", { id: m[1], title: m[2] });
+    if ((m = x.match(/^Pass checked by the coordinator: (.*?) — (.*)$/))) return t("l_checked", { id: m[1], title: m[2] });
+    if ((m = x.match(/^Condition not met: (.*?) — (.*?) \((.*)\); the coordinator is to rewrite the card$/)))
+      return t("l_cond_fail", { id: m[1], title: m[2], why: serverReason(m[3]) });
+    if ((m = x.match(/^Archived: (.*)$/))) return t("l_archived", { name: m[1] });
+    if ((m = x.match(/^Restored: (.*)$/))) return t("l_restored", { name: m[1] });
+    if ((m = x.match(/^Done: (.*?)(?: — .*)?$/))) return t("l_done", { name: m[1] }) + (x.indexOf(" — ") >= 0 ? x.slice(x.indexOf(" — ")) : "");
+    return x;
+  }
+  function saveLang() { try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* memory only */ } }
+  function applyLangConstants() {
+    Object.assign(STATUS, { run: [t("s005"), "s-run"], owner: [t("s004"), "s-owner"], wait: [t("s003"), "s-wait"], blocked: [t("s002"), "s-blocked"], done: [t("s001"), "s-done"] });
+    Object.assign(STAGE_LABEL, { dev: t("s009"), fable: "Fable", gemini: "Gemini", lab: t("s008"), merge: t("s007"), rollout: t("s006") });
+    Object.assign(AGENT, { busy: t("s013"), idle: t("s012"), waiting: t("s011"), review: t("s010") });
+    Object.assign(AHEAD, { review: t("s017"), busy: t("s016"), waiting: t("s015"), idle: t("s014") });
+    Object.assign(THEME_LABEL, { auto: t("s021"), light: t("s020"), dark: t("s019"), black: t("s018") });
+    Object.assign(WLAB, { daily: t("s205"), weekly: t("s112"), fable_weekly: "Fable" });
+  }
+  function translateStaticText() {
+    const direct = {}, reverse = {};
+    for (const k of Object.keys(I18N.en)) {
+      if (!k.startsWith("x") && !k.startsWith("h")) continue;
+      direct[I18N.en[k]] = I18N.ru[k] || I18N.en[k];
+      reverse[I18N.ru[k] || I18N.en[k]] = I18N.en[k];
+    }
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (n.parentElement && (n.parentElement.tagName === "SCRIPT" || n.parentElement.tagName === "STYLE")) continue;
+      nodes.push(n);
+    }
+    for (const n of nodes) {
+      const v = n.nodeValue, core = v.trim();
+      if (!core) continue;
+      const out = lang === "ru" ? direct[core] : reverse[core];
+      if (out) n.nodeValue = v.replace(core, out);
+    }
+  }
+  function applyStaticLang() {
+    document.documentElement.lang = lang;
+    document.title = t("x_title");
+    const hq = $("hq");
+    if (hq) hq.setAttribute("aria-label", t("x_hq_aria"));
+    applyLangConstants();
+    for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.getAttribute("data-i18n"));
+    for (const el of document.querySelectorAll("[data-i18n-title]")) el.title = t(el.getAttribute("data-i18n-title"));
+    translateStaticText();
+    const b = $("lang");
+    if (b) { b.textContent = t("langShort"); b.title = t("langTitle"); }
+    if (typeof applyTheme === "function") applyTheme();
+  }
+  function setLang(next) {
+    if (!LANGS.includes(next) || next === lang) return;
+    lang = next;
+    saveLang();
+    applyStaticLang();
+    renderKeeping();
+  }
+
+  const STAGES = ["dev", "fable", "gemini", "lab", "merge", "rollout"];
+  const SYM = { done: "✓", run: "●", owner: "!", fail: "✗", wait: "○", skip: "—", blocked: "■" };
+  const STATUS = {};
+  const STAGE_LABEL = {};
+  const AGENT = {};
+  // Chip class by signal status — like STATUS_TONE on the server (chip.review — green, chip.waiting — yellow)
+  const SIG_TONE = { "DONE": "review", "READY-FOR-CHECK": "review", "NEEDS DECISION": "waiting", "STOPPED": "waiting", "FAILED": "fail" };
+  const st = { meta: null, events: [], log: [], briefs: [], streams: [], asks: [], agents: [], quota: null, max: null, signals: [], coord: null, updated: null };
+  let loaded = false, online = false, ver = -1, coordRev = "", sigRev = "", inflight = false, refreshAgain = false, checkedAt = null;
+  let briefsFit = null;                    // the "Show all" measurement of briefs — called after fold changes too
+
+  const fmt = (iso) => { try { return new Date(iso).toLocaleString(lang === "ru" ? "ru-RU" : "en-US", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } };
+  const hm = (iso) => { try { return new Date(iso).toLocaleTimeString(lang === "ru" ? "ru-RU" : "en-US", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } };
+  const agentName = (id) => { const g = st.agents.find(x => x.id === id); return g ? g.name : id; };
+  const sigList = (s) => (Array.isArray(s) ? s : [s]).filter(x => typeof x === "string" && x);
+  const sigMatch = (name, s) => sigList(s).some(x => name.startsWith(x));
+  // The project of an entry id — the first letter before g/a/s/b ("xa013" → x); there are no entries without such a letter.
+  // Name, coord/to-<…> folder and color — only from meta/board.projects: a "Name" string is the short form,
+  // an object { name, coord, color } the full one. No entry — the letter itself on the page.
+  const projectMap = () => (st.meta && st.meta.projects && typeof st.meta.projects === "object") ? st.meta.projects : {};
+  const projectRec = (p) => {
+    const v = projectMap()[p];
+    if (typeof v === "string") return { name: v };
+    return (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+  };
+  const projOf = (id) => { const m = /^([a-z])[gasb]\d/.exec(id || ""); return m ? m[1] : ""; };
+  const projName = (p) => String(projectRec(p).name || (p || "?").toUpperCase());
+  const projCoord = (p) => String(projectRec(p).coord || "");
+  const projAttrs = (p) => {
+    const attrs = { class: "proj", text: projName(p) };
+    const c = String(projectRec(p).color || "");
+    if (/^(#[0-9a-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([0-9.,%\s]+\))$/i.test(c)) attrs.style = "--pc:" + c;
+    return attrs;
+  };
+  const badge = (id) => { const p = projOf(id); return p ? h("span", projAttrs(p)) : null; };
+  // A paused project (meta/board.paused = {letter: when}): its cards, sessions, branches, briefs and mail are not shown.
+  // Display only — the data does not change; "Bring back" shows everything again. The lock and queue logic sees all entries.
+  const pausedMap = () => (st.meta && st.meta.paused && typeof st.meta.paused === "object") ? st.meta.paused : {};
+  const isPaused = (id) => !!pausedMap()[projOf(id)];
+  const vis = (arr) => arr.filter(x => !isPaused(x.id));
+  const coordVis = () => st.coord ? st.coord.filter(c => { const p = Object.keys(projectMap()).find(k => projCoord(k) === c.project); return !(p && pausedMap()[p]); }) : null;
+  const isArchived = (a) => !!a.archived && (a.state || "idle") === "idle";
+  const AORDER = ["review", "busy", "waiting", "idle"];
+  const AHEAD = {};
+
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      if (k === "class") el.className = attrs[k];
+      else if (k === "text") el.textContent = attrs[k];
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), attrs[k]);
+      else el.setAttribute(k, attrs[k]);
+    }
+    for (const kid of kids) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  // Page theme: auto (as in the system) → light → dark → black (OLED); the choice is remembered in this browser (key pult.theme)
+  const THEME_KEY = "pult.theme";
+  const THEMES = ["auto", "light", "dark", "black"];
+  const THEME_LABEL = {};
+  let theme = (() => { try { const t = localStorage.getItem(THEME_KEY); return THEMES.includes(t) ? t : "auto"; } catch (e) { return "auto"; } })();
+  function applyTheme() {
+    if (theme === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", theme);
+    const b = $("theme");
+    b.textContent = THEME_LABEL[theme];
+    b.title = t("s022");
+  }
+  let themeAnimT = null;
+  $("theme").addEventListener("click", () => {
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    try { if (theme === "auto") localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, theme); } catch (e) { /* only until reload */ }
+    const root = document.documentElement;   // the 0.5 s transition — only while the theme changes
+    root.classList.add("theme-anim");
+    clearTimeout(themeAnimT); themeAnimT = setTimeout(() => root.classList.remove("theme-anim"), 600);
+    applyTheme();
+  });
+  applyTheme();
+  // Open "details" (the texts of a deferred card, "Done recently", archives) survive redraws: otherwise any
+  // click inside — "Done", "Bring back" — redraws the page and the open part collapses.
+  const openDet = new Set();
+  // expanded long briefs — by id, in this browser (the last 60)
+  const BOPEN_KEY = "pult.briefOpen";
+  const briefOpen = (() => { try { return new Set(JSON.parse(localStorage.getItem(BOPEN_KEY) || "[]")); } catch (e) { return new Set(); } })();
+  function saveBriefOpen() { try { localStorage.setItem(BOPEN_KEY, JSON.stringify([...briefOpen].slice(-60))); } catch (e) { /* in memory only */ } }
+  const FOLD_KEY = "pult.collapsed";                             // collapsed cards — in this browser (localStorage may not work)
+  const collapsed = (() => { try { return new Set(JSON.parse(localStorage.getItem(FOLD_KEY) || "[]")); } catch (e) { return new Set(); } })();
+  function saveCollapsed() { try { localStorage.setItem(FOLD_KEY, JSON.stringify([...collapsed])); } catch (e) { /* in memory only */ } }
+  // The done owner text and the sent session text are collapsed to the title row; the expanded ones are remembered in this browser.
+  // The key is card, text number and mark time: a mark taken back and placed again collapses the text again.
+  const PEXP_KEY = "pult.pasteOpen";
+  const pexp = (() => { try { const v = JSON.parse(localStorage.getItem(PEXP_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
+  function foldPaste(box, label, key) {
+    const tog = h("button", { class: "ptog", type: "button", title: t("s023") });
+    const set = (open) => { box.classList.toggle("pfold", !open); tog.textContent = open ? "▾" : "▸"; tog.setAttribute("aria-expanded", open ? "true" : "false"); };
+    set(pexp.includes(key));
+    label.classList.add("ptoggle");
+    label.prepend(tog);
+    label.addEventListener("click", () => {
+      const k = pexp.indexOf(key), open = k < 0;
+      if (open) { pexp.push(key); if (pexp.length > 300) pexp.splice(0, pexp.length - 300); } else pexp.splice(k, 1);
+      try { localStorage.setItem(PEXP_KEY, JSON.stringify(pexp)); } catch (e) { /* in memory only */ }
+      set(open);
+    });
+  }
+  // Collapsing of sections and bottom-row cards: card headings are redrawn — the button is placed again after every render
+  const SFOLD_KEY = "pult.sections";
+  const SFOLD = ["sec-projects", "sec-summary", "sec-asks", "sec-devin", "sec-code", "sec-streams", "sec-log", "quota", "brief", "sec-aux", "upcoming", "infra", "mail", "signals"];
+  const sfolded = (() => { try { return new Set(JSON.parse(localStorage.getItem(SFOLD_KEY) || "[]")); } catch (e) { return new Set(); } })();
+  function saveSfolded() { try { localStorage.setItem(SFOLD_KEY, JSON.stringify([...sfolded])); } catch (e) { /* in memory only */ } }
+  // The "Quotas and limits" card is collapsed by default since 24.11: the numbers are visible in the header, manual entry on click (once per browser)
+  try { if (!localStorage.getItem("pult.qfold1")) { sfolded.add("quota"); saveSfolded(); localStorage.setItem("pult.qfold1", "1"); } } catch (e) { /* without storage — as it was */ }
+  // Following a summary link (#sec-devin, #mail …): a collapsed target and the collapsed sections around it expand
+  function revealTarget(id) {
+    const el = document.getElementById(id);
+    if (!el) return false;
+    let changed = false, cardChanged = false;
+    for (let n = el; n; n = n.parentElement) if (n.id && SFOLD.includes(n.id) && sfolded.has(n.id)) { sfolded.delete(n.id); changed = true; }
+    if (id.startsWith("ask-") && collapsed.delete(id.slice(4))) { saveCollapsed(); cardChanged = true; }
+    if (changed) { saveSfolded(); applyFolds(); }
+    if (cardChanged) renderKeeping();
+    (document.getElementById(id) || el).scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+  // the header quota row → the "Quotas and limits" card (and the collapsed section around it)
+  function openQuota() { revealTarget("quota"); }
+  function applyFolds() {
+    for (const id of SFOLD) {
+      const box = document.getElementById(id);
+      if (!box) continue;
+      const head = box.tagName === "SECTION" ? box.querySelector(":scope > .sec-h > h2") : box.querySelector(":scope > h2");
+      if (!head) continue;
+      let b = head.querySelector(":scope > .sfold");
+      if (!b) {
+        b = h("button", { class: "sfold", type: "button", title: t("s024") });
+        head.prepend(b);
+        head.addEventListener("click", () => { if (sfolded.has(id)) sfolded.delete(id); else sfolded.add(id); saveSfolded(); applyFolds(); });
+      }
+      const f = sfolded.has(id);
+      box.classList.toggle("folded", f);
+      b.textContent = f ? "▸" : "▾";
+      b.setAttribute("aria-expanded", f ? "false" : "true");
+    }
+    if (briefsFit) requestAnimationFrame(briefsFit);
+  }
+  const autoOpened = new Set();   // returned cards whose texts have already expanded by themselves (once: collapsed — they do not expand again)
+  function keepOpen(det, key) {
+    if (openDet.has(key)) det.open = true;
+    det.addEventListener("toggle", () => { if (det.open) openDet.add(key); else openDet.delete(key); });
+    return det;
+  }
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, 2200);
+  }
+  function note(msg) { const n = $("note"); if (msg) { n.textContent = msg; n.hidden = false; } else n.hidden = true; }
+
+  // Redraw does not reset scrolling and selection (Fable research, H1): scroll positions are saved
+  // by element key (path by the numbers of same-type siblings up to the nearest ancestor with an id) and applied to the new nodes;
+  // while text is selected the redraw waits, but no longer than SEL_HOLD_MS, then draws over the selection.
+  const SEL_HOLD_MS = 60000;
+  let selHold = 0;
+  const selActive = () => { const s = window.getSelection(); return !!s && !s.isCollapsed && !!String(s); };
+  // A redraw deferred by selection waits no longer than SEL_HOLD_MS; selHold is both the "redraw deferred" flag and the start of the wait
+  const selBlock = () => {
+    if (!selActive()) return false;
+    if (!selHold) selHold = Date.now();
+    return Date.now() - selHold < SEL_HOLD_MS;
+  };
+  const renderDeferred = () => { selHold = 0; renderQuotaCurrent(); renderKeeping(); };   // the deferred one — when the selection is released or at the cap
+  function releaseActionSelection(btn) {
+    const root = btn && typeof btn.closest === "function" ? btn.closest(".ask, .agent, .done-asks li, .arch li") : null;
+    const sel = typeof window !== "undefined" && window.getSelection ? window.getSelection() : null;
+    if (!root || !sel || sel.isCollapsed || !String(sel)) return false;
+    const inside = (n) => n && (n === root || (root.contains && root.contains(n)));
+    let own = false;
+    if (sel.rangeCount) {
+      own = true;
+      for (let i = 0; i < sel.rangeCount; i++) {
+        const r = sel.getRangeAt(i);
+        if (!inside(r && r.commonAncestorContainer)) { own = false; break; }
+      }
+    } else {
+      own = inside(sel.anchorNode) && inside(sel.focusNode);
+    }
+    if (!own) return false;
+    sel.removeAllRanges();
+    selHold = 0;
+    refresh(true);
+    return true;
+  }
+  const SCROLLABLE = "pre, .trio .card";
+  function scrollKey(el) {
+    const parts = [];
+    for (let n = el; n; n = n.parentElement) {
+      if (n.id) { parts.unshift("#" + n.id); break; }
+      if (!n.parentElement) break;
+      let i = 0;
+      for (const c of n.parentElement.children) { if (c === n) break; if (c.tagName === n.tagName) i++; }
+      parts.unshift(n.tagName + ":" + i);
+    }
+    return parts.join("/");
+  }
+  function saveScroll() {
+    const m = { win: [window.scrollX, window.scrollY], els: [] };
+    for (const el of document.querySelectorAll(SCROLLABLE))
+      if (el.scrollHeight > el.clientHeight + 4 && (el.scrollTop || el.scrollLeft)) m.els.push([scrollKey(el), el.scrollTop, el.scrollLeft]);
+    return m;
+  }
+  function restoreScroll(m) {
+    if (!m) return;
+    const byKey = {};
+    for (const el of document.querySelectorAll(SCROLLABLE)) byKey[scrollKey(el)] = el;
+    for (const [k, t, l] of m.els) { const el = byKey[k]; if (el) { el.scrollTop = t; el.scrollLeft = l; } }
+    window.scrollTo(m.win[0], m.win[1]);
+  }
+  function renderKeeping() {
+    const m = saveScroll();
+    render();
+    restoreScroll(m);
+  }
+  document.addEventListener("selectionchange", () => {
+    if (selHold && !selActive()) { try { renderDeferred(); } catch (e) { /* the next poll will draw */ } }
+  });
+
+  // The minute tick: age ("awaiting check N d."), quota entry age and reset time are edited right in their
+  // nodes — cards are not recreated, scrolling and selection untouched. A full render happens only on new data.
+  function minuteTick() {
+    const now = Date.now();
+    for (const el of document.querySelectorAll("[data-days]")) {
+      const t = Date.parse(el.getAttribute("data-days") || "");
+      const d = isNaN(t) ? 0 : Math.max(0, Math.floor((now - t) / 86400000));
+      const pk = el.getAttribute("data-plural");
+      el.textContent = pk ? plural(pk, d) : (el.getAttribute("data-tpl") || "%d").replace("%d", String(d));
+    }
+    for (const el of document.querySelectorAll("[data-reset]")) {
+      const txt = resetTxt(el.getAttribute("data-reset"), el.getAttribute("data-rat"), false, el.hasAttribute("data-rapx"));
+      el.textContent = txt ? t("s025") + txt : "";
+    }
+    for (const el of document.querySelectorAll("[data-ago]")) agoFill(el);
+    // the 1-day threshold crossed in either direction — the "not sent"/"awaiting check" rows appear or disappear:
+    // the tick does not write those, a render is needed (not over a selection — selBlock defers until it is released)
+    for (const el of document.querySelectorAll("[data-wait]")) {
+      const t = Date.parse(el.getAttribute("data-wait") || "");
+      const want = !isNaN(t) && Math.floor((now - t) / 86400000) >= 1;
+      if (want !== !!el.querySelector(":scope > .stale-ask, :scope > .stale")) {
+        if (!selBlock()) { try { renderKeeping(); } catch (e) { /* the next poll will draw */ } }
+        break;
+      }
+    }
+    renderStamp();
+  }
+
+  // ---- server ----
+  async function api(path, opts) {
+    const r = await fetch("/api/" + path, Object.assign({ cache: "no-store" }, opts || {}));
+    let j = {};
+    try { j = await r.json(); } catch (e) { /* empty */ }
+    if (!r.ok || j.ok === false) { const err = new Error(j.error || ("HTTP " + r.status)); err.status = r.status; throw err; }
+    return j;
+  }
+  async function write(ops) {
+    const j = await api("ops", { method: "POST", headers: { "Content-Type": "application/json", "X-Pult": "1" }, body: JSON.stringify({ ops }) });
+    setTimeout(() => refresh(true), 50);
+    return j;
+  }
+  // The write failed: a version conflict (409) — the document was changed from the other side in time; the rest is the error text
+  function saveErr(e, btn) {
+    if (btn) btn.disabled = false;
+    toast(e && e.status === 409 ? t("s027") : t("s026") + serverError(e && e.message));
+    refresh(true);
+  }
+  function logOp(text, tone) {
+    const ts = new Date().toISOString();
+    return { op: "add", collection: "log", data: { ts, at: hm(ts), text, tone: tone || "info" } };
+  }
+
+  // Paths in card text are copied with one click: D:\…, ~/… and relative (two segments and more) — with a file extension or a trailing slash.
+  // Plus share \\host\folder\…, //host/folder/…, device path \\?\… and smb://host/folder/… (25.11)
+  const PATH_RE = /(?<![\w:\/\\])(?:\\\\[?.]\\[^\s«»"'`<>|()\[\]{},;]+|\\\\[\w.$-]+\\[^\s«»"'`<>|()\[\]{},;]+|\/\/[\w.$-]+\/[^\s«»"'`<>|()\[\]{},;]+|smb:\/\/[\w.$-]+\/[^\s«»"'`<>|()\[\]{},;]+|[A-Za-z]:\\[^\s«»"'`<>|()\[\]{},;]+|~\/[^\s«»"'`<>|()\[\]{},;]+|(?:[\w.-]+[\\\/])+[\w.*-]*)/g;
+  function isPath(p) {
+    if (/^\\\\|^\/\/|^smb:\/\//i.test(p)) return p.length > 4;
+    if (/^[A-Za-z]:\\/.test(p) || p.startsWith("~/")) return p.length > 3;
+    const segs = p.split(/[\\\/]/).filter(Boolean);
+    if (segs.length < 2 || !/[A-Za-z]/.test(p)) return false;
+    return /[\\\/]$/.test(p) || /\.[A-Za-z][A-Za-z0-9]{0,6}$/.test(segs[segs.length - 1]);
+  }
+  // The full path for the clipboard (25.11: a relative one "as is" is useless): relative — from the workspace root,
+  // ~/ — from the user folder, smb://host/… — \\host\… on Windows; the separator is the system the dashboard runs on.
+  function fullPath(p) {
+    if (!st.paths) return p;                    // a page over --lan on another machine: the server gave no paths — copy as in the text
+    const P = st.paths || {}, sep = P.sep || "\\", win = sep === "\\";
+    let q = p;
+    if (/^smb:\/\//i.test(q)) q = win ? "\\\\" + q.slice(6) : q;
+    else if (q.startsWith("~/")) q = P.home ? P.home.replace(/[\\\/]+$/, "") + sep + q.slice(2) : q;
+    else if (!/^[A-Za-z]:\\/.test(q) && !q.startsWith("\\\\") && !q.startsWith("/")) q = P.root ? P.root.replace(/[\\\/]+$/, "") + sep + q : q;
+    if (!/^smb:/i.test(q)) q = win ? q.replace(/\//g, "\\") : q.replace(/\\/g, "/");
+    return q;
+  }
+  // Textual comparison of network paths with the dashboard roots — like the early check of the server, without an /api/open request.
+  function normPathText(p) {
+    let q = String(p || "").trim().replace(/\\/g, "/");
+    if (/^smb:\/\//i.test(q)) q = "//" + q.slice(6);
+    const net = q.startsWith("//"), abs = q.startsWith("/");
+    const parts = q.split("/").filter(Boolean);
+    return ((net ? "//" : abs ? "/" : "") + parts.join("/")).toLowerCase();
+  }
+  function networkishPath(p) {
+    const q = String(p || "").trim().replace(/\\/g, "/");
+    return q.startsWith("//") || /^smb:\/\//i.test(q);
+  }
+  function pathInsideText(p, root) {
+    const x = normPathText(p), r = normPathText(root);
+    return !!r && (x === r || x.startsWith(r + "/"));
+  }
+  function pathMayOpen(full) {
+    if (!networkishPath(full)) return true;
+    const P = st.paths || {};
+    const roots = Array.isArray(P.open_roots) && P.open_roots.length ? P.open_roots : [P.root, P.coord];
+    return roots.some(r => r && pathInsideText(full, r));
+  }
+  // A path on the page (owner 25.11): a click opens the file or folder in the associated program (server, this machine only),
+  // the ⧉ icon next to it copies the full path. An old server without /api/open — the path is copied.
+  function openPath(full, el) {
+    fetch("/api/open", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json", "X-Pult": "1" }, body: JSON.stringify({ path: full }) })
+      .then(r => !r.ok ? { ok: false, old: true } : r.json().catch(() => ({ ok: false, old: true })))
+      .then(j => {
+        if (j.ok) toast(t("s028") + full.split(/[\\\/]/).pop());
+        else if (j.old) { copyText(full, el); toast(t("s029")); }
+        else toast(t("s031") + serverError(j.error || t("s030")));
+      })
+      .catch(() => toast(t("s032")));
+  }
+  function pathEl(label, full) {
+    const mayOpen = !!(st.paths && pathMayOpen(full));       // a foreign share/device — copy only, no /api/open request
+    const sp = h("span", { class: "cpath", title: (mayOpen ? t("s034") : t("s033")) + full, text: label });
+    sp.addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); if (mayOpen) openPath(full, sp); else copyText(full, sp); });   // LAN: no full root — a click copies, as before
+    const cp = h("button", { class: "cp-ico", type: "button", title: t("s036") + full, "aria-label": t("s035"), text: "⧉" });
+    cp.addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); copyText(full, sp); });
+    const f = document.createDocumentFragment(); f.append(sp, cp); return f;
+  }
+  function pathify(text) {
+    const t = String(text || ""), frag = document.createDocumentFragment();
+    let last = 0;
+    for (const m of t.matchAll(PATH_RE)) {
+      const p = m[0].replace(/[.,:;!?]+$/, "");          // a full stop or comma at the end of a sentence is not part of the path
+      if (!isPath(p)) continue;
+      if (m.index > last) frag.append(t.slice(last, m.index));
+      frag.append(pathEl(p, fullPath(p)));
+      last = m.index + p.length;
+    }
+    if (last < t.length) frag.append(t.slice(last));
+    return frag;
+  }
+  function copyText(text, pre) {
+    const fallback = () => {
+      const r = document.createRange(); r.selectNodeContents(pre);
+      const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      toast(t("s037"));
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast(t("s038")), fallback);
+      else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  async function markAsk(a, done, btn) {
+    btn.disabled = true;
+    const ops = [{ op: "update", path: "asks/" + a.id, data: { done, done_at: done ? new Date().toISOString() : null }, ifVersion: a._v }];
+    if (done) ops.push(logOp(tEn("s054") + (a.title || ""), "info"));
+    try { await write(ops); releaseActionSelection(btn); toast(done ? t("u_marked_done") : t("u_returned_list")); }
+    catch (e) { saveErr(e, btn); }
+  }
+
+  // "Sent": the page only marks the text — the session state and the journal entry are decided by the server from its own
+  // data (the session may already be "done" while the follow-up button still hangs). For a working session
+  // a follow-up changes the expected signal name to its own; for a non-working one — the usual "working" start. What the server decided
+  // is visible in results[].action ("followup" / "amend" / "sent"), and the toast follows it. An amendment of a working session does not change state.
+  async function sendPaste(a, i, btn) {
+    const p = (a.pastes || [])[i];
+    if (!p || !p.agent) return;
+    btn.disabled = true;
+    const now = new Date().toISOString();
+    const pastes = (a.pastes || []).map((x, j) => {
+      const raw = rawPaste(x);
+      return j === i ? Object.assign({}, raw, { sent_at: now }) : raw;
+    });
+    const patch = { pastes };
+    if (closesOnSend(a, pastes)) { patch.done = true; patch.done_at = now; }
+    const task = p.task || p.label || a.title || "";
+    const agentPatch = { state: "busy", task, since: now, done_at: { "__delete__": true },
+      signal_file: { "__delete__": true }, signal_status: { "__delete__": true },
+      archived: { "__delete__": true }, archived_at: { "__delete__": true },
+      autoarchive: p.once ? true : { "__delete__": true } };
+    if (p.signal) agentPatch.signal = p.signal; else agentPatch.signal = { "__delete__": true };
+    if (p.expect_h) agentPatch.expect_h = p.expect_h; else agentPatch.expect_h = { "__delete__": true };
+    try {
+      const j = await write([
+        { op: "update", path: "asks/" + a.id, data: patch, ifVersion: a._v },
+        { op: "update", path: "agents/" + p.agent, data: agentPatch }
+      ]);
+      releaseActionSelection(btn);
+      const act = ((j.results || []).find(r => r.action) || {}).action;
+      toast(agentName(p.agent) + (act === "followup" ? t("u_followup_sent") : act === "amend" ? t("u_amend_sent") : t("u_working")));
+    } catch (e) { saveErr(e, btn); }
+  }
+
+  // A stepped card is closed only when every block is passed: owner text — "Passed", session text — "Sent".
+  // An ordinary card closes on "Sent" when all session texts are sent (owner texts do not hold it).
+  // How many full days an unsent text of a "now" card has been hanging (0 — not hanging or younger than a day); like _unsent_days on the server.
+  function unsentMin(a) {
+    const t = (a.pastes || []).filter(p => !isMalformedPaste(p) && !(p.agent ? p.sent_at : p.ok_at))
+      .map(p => Date.parse(p.added_at || "")).filter(x => !isNaN(x));
+    return t.length ? Math.min(...t) : NaN;
+  }
+  function unsentDays(a) {
+    if (!RX_NOW.test(a.when || "")) return 0;
+    const m = unsentMin(a);
+    return isNaN(m) ? 0 : Math.max(0, Math.floor((Date.now() - m) / 86400000));
+  }
+  function stepsDone(pastes) {
+    const real = (pastes || []).filter(x => x && typeof x === "object" && !Array.isArray(x) && x.malformed !== true);
+    return real.length > 0 && real.every(x => x.ok_at || (x.agent && x.sent_at));
+  }
+  function closesOnSend(a, pastes) { return stepsDone(pastes); }
+
+  // ---- dependent cards and the queue of one session's texts (mirrors the server) ----
+  // asks/<id>.after — conditions on other cards: bare — the card is done; :signal — a signal arrived for the card's
+  // text (a file by its signal=, newer than the later of "Sent" minus a day and the text's appearance); :approved — the final
+  // verdict of that signal (the REVIEW:/РЕВЬЮ: field) is APPROVED; :checked — the coordinator checked the pass.
+  // The queue: a session's text is locked while a text of the same session above it in this card or in an earlier
+  // open card (by created_at) is unsent, and while the session itself is working on the previous text.
+  const RX_NOW = /^(now|сейчас)/i;   // the same is-now pattern the card and the summary count use
+  const afterList = (a) => {
+    let v = a.after;
+    if (typeof v === "string") v = v.split(/[,\s]+/).filter(Boolean);
+    if (!Array.isArray(v)) return [];
+    return v.filter(x => typeof x === "string").map(x => {
+      const y = x.trim(), ci = y.indexOf(":"), kind = (ci < 0 ? "" : y.slice(ci + 1).trim()).toLowerCase();
+      return [ci < 0 ? y : y.slice(0, ci).trim(), ["", "signal", "approved", "checked"].includes(kind) ? kind : "?"];
+    }).filter(x => x[0]);
+  };
+  // A condition card that left for the archive: /api/state brings what it left with (archived_asks, only the cards open
+  // after= point to), and it is judged by that; what it still waits for will never come — "fail" (as on the server).
+  function afterState(a) {
+    let worst = "ok"; const why = [];
+    for (const [rid, kind] of afterList(a)) {
+      let x = st.asks.find(y => y.id === rid);
+      const frozen = !x && kind !== "?" && !!(st.archived || {})[rid];
+      if (frozen) x = st.archived[rid];
+      let s = "ok", txt = "";
+      if (kind === "?") { s = "wait"; txt = rid + ": an unknown condition"; }
+      else if (!x) { s = "fail"; txt = rid + " is not on the board — condition not met"; }
+      else if (!kind) { if (!x.done) { s = "wait"; txt = rid + " is not done"; } }
+      else if (kind === "checked") { if (!x.checked_at) { s = "wait"; txt = "the pass on " + rid + " is not checked by the coordinator yet"; } }
+      else {
+        const sp = (x.pastes || []).filter(p => p && p.signal).slice(-1);   // only the last text with a signal (as on the server)
+        if (!sp.length) { s = "wait"; txt = rid + " has no text with a signal"; }
+        else if (sp.some(p => !p.sent_at)) { s = "wait"; txt = rid + " is not sent"; }
+        else if (sp.some(p => !p.sig_at)) { s = "wait"; txt = "no signal of " + rid; }
+        else if (kind === "approved") {
+          const BAD = ["STOPPED", "NEEDS DECISION", "FAILED", "?"];   // same as the server's BAD_STATUSES ("?" — status not recognized)
+          const b = sp[0], bad = BAD.includes(b.sig_status);
+          if (b.sig_review !== "APPROVED" || bad) {
+            s = "fail"; txt = rid + " → " + (bad ? (b.sig_status === "?" ? "status not recognized" : b.sig_status)
+              : (b.sig_review || (b.sig_status ? "no verdict in REVIEW (status " + b.sig_status + ")" : "no verdict in REVIEW")));
+          }
+        }
+      }
+      if (frozen && s === "wait") { s = "fail"; txt = rid + " is in the archive — condition not met (" + txt + ")"; }
+      if (s !== "ok") { why.push(txt); worst = (s === "fail" || worst === "fail") ? "fail" : "wait"; }
+    }
+    return { st: worst, why };
+  }
+  const askKey = (a) => [String(a.created_at || ""), Number(a.order) || 0, a.id];
+  const keyCmp = (x, y) => { for (let k = 0; k < 3; k++) { if (x[k] < y[k]) return -1; if (x[k] > y[k]) return 1; } return 0; };
+  const keyLess = (x, y) => keyCmp(x, y) < 0;
+  // The open cards that can send first, in queue order — sorted once per pass (queue_view on the server); a card locked
+  // by its own after= is left out: it cannot send first anyway.
+  const queueView = () => st.asks.filter(b => !b.done && !(afterList(b).length && !b.unlocked_at && afterState(b).st !== "ok"))
+    .sort((x, y) => keyCmp(askKey(x), askKey(y)));
+  function queueBlock(a, i, view) {                            // "" — free; otherwise — which text goes first
+    const p = (a.pastes || [])[i];
+    if (!p || !p.agent || p.sent_at) return "";
+    for (let j = 0; j < i; j++) { const q = (a.pastes || [])[j]; if (q && q.agent === p.agent && !q.sent_at) return a.id + " «" + (q.label || "") + "»"; }
+    const k0 = askKey(a);
+    for (const b of (view || queueView())) {
+      if (!keyLess(askKey(b), k0)) break;
+      if (b.id === a.id) continue;
+      for (const q of (b.pastes || []))
+        if (q && q.agent === p.agent && !q.sent_at) return b.id + " «" + (q.label || "") + "»";
+    }
+    const ag = st.agents.find(x => x.id === p.agent);          // one session — one text at a time
+    if (ag && (ag.state || "idle") === "busy" && !isArchived(ag) && !(p.followup || p.amend)) return "session «" + (ag.name || ag.id) + "» finishes its current text (working now)";
+    return "";
+  }
+  // A waiting session "awaits the next step" — a mirror of the server agent_lock: blocked=, after= or a lock
+  // of all its unsent texts. null — no lock (the text can be sent); met — the condition is already met.
+  function agentLock(a, view) {
+    if ((a.state || "idle") !== "waiting" || a.archived) return null;
+    if (a.blocked) return { why: String(a.blocked) };
+    if (afterList(a).length) {
+      const r = afterState(a);
+      return r.st === "ok" ? { met: true } : { fail: r.st === "fail", why: r.why.join("; ") };
+    }
+    const why = [];
+    const cards = st.asks.filter(k => !k.done).sort((x, y) => keyCmp(askKey(x), askKey(y)));
+    for (const k of cards) {
+      for (let i = 0; i < (k.pastes || []).length; i++) {
+        const p = (k.pastes || [])[i];
+        if (!p || p.agent !== a.id || p.sent_at || p.ok_at) continue;
+        if (k.unlocked_at) return null;
+        const r = afterState(k);
+        if (r.st !== "ok") { why.push(k.id + ": " + r.why.join("; ")); continue; }
+        const q = queueBlock(k, i, view);
+        if (!q) return null;
+        why.push("first " + q);
+      }
+    }
+    return why.length ? { why: why[0] } : null;
+  }
+
+  // The card-wide "A text is queued" line only when nothing on the card can be done now (no visible text that is unsent,
+  // unmarked and not queued); otherwise the queue shows at the queued texts themselves. visible — the texts on show (a
+  // steps card shows its passed ones and the one open step).
+  function queueLine(pastes, queued, visible) {
+    const free = pastes.some((p, i) => visible(i) && p && !isMalformedPaste(p) && !p.sent_at && !p.ok_at && !queued[i]);
+    return free ? "" : (queued.find(Boolean) || "");
+  }
+  async function unlockAsk(a, why, fail, btn, whyEn) {
+    const msg = fail
+      ? t("c_unlock_fail", { why })
+      : t("c_unlock_wait", { why });
+    if (!confirm(msg)) return;
+    btn.disabled = true;
+    try {
+      await write([
+        { op: "update", path: "asks/" + a.id, data: { unlocked_at: new Date().toISOString() }, ifVersion: a._v },
+        logOp(tEn("s043") + a.id + " — " + (a.title || "") + " (" + (whyEn || why) + ")", fail ? "fail" : "warn")
+      ]);
+      releaseActionSelection(btn);
+      toast(t("s044"));
+    } catch (e) { saveErr(e, btn); }
+  }
+
+  // The write behind "Passed"/"Done": mark paste i, close when everything is through, reopen when a mark is taken back.
+  function passPatch(a, i, on, now) {
+    const pastes = (a.pastes || []).map((x, j) => {
+      const raw = rawPaste(x);
+      if (j !== i) return raw;
+      const y = Object.assign({}, raw);
+      if (on) y.ok_at = now; else delete y.ok_at;
+      return y;
+    });
+    const patch = { pastes };
+    if (on && stepsDone(pastes)) { patch.done = true; patch.done_at = now; }
+    if (!on && a.done) { patch.done = false; patch.done_at = { __delete__: true }; }
+    return patch;
+  }
+
+  // Steps in order (a.steps): "Passed" opens the next block; the last step closes the card.
+  async function passPaste(a0, i, btn, on) {
+    btn.disabled = true;
+    const a = st.asks.find(x => x.id === a0.id) || a0;      // the freshest copy: a text the coordinator added meanwhile is kept
+    const same = (a.pastes || []).length === (a0.pastes || []).length && ((a.pastes || [])[i] || {}).label === ((a0.pastes || [])[i] || {}).label;
+    if (!same) { btn.disabled = false; toast(t("s027")); render(); return; }
+    const now = new Date().toISOString();
+    const patch = passPatch(a, i, on, now);
+    try {
+      await write([
+        { op: "update", path: "asks/" + a.id, data: patch, ifVersion: a._v },
+        logOp((on ? (a.steps ? tEn("s048") : tEn("s047")) : (a.steps ? tEn("s046") : tEn("s045"))) + ((a.pastes || [])[i].label || "") + " (" + a.id + ")", "info")
+      ]);
+      releaseActionSelection(btn);
+      toast(on ? (a.steps ? t("s052") : t("s051")) : (a.steps ? t("s050") : t("s049")));
+    } catch (e) { saveErr(e, btn); }
+  }
+
+  async function doneAgent(a, btn) {
+    btn.disabled = true;
+    try {
+      const now = new Date().toISOString();
+      const data = a.autoarchive
+        ? { state: "idle", archived: true, archived_at: now, done_at: now, autoarchive: { __delete__: true } }
+        : { state: "review", done_at: now };
+      await write([
+        { op: "update", path: "agents/" + a.id, data, ifVersion: a._v },
+        logOp(tEn("s054") + (a.name || tEn("s053")) + (a.task ? " — " + a.task : ""), "ok")
+      ]);
+      releaseActionSelection(btn);
+      toast(t("s055"));
+    } catch (e) { saveErr(e, btn); }
+  }
+
+  // the session awaits a signal and the agent finished without placing it (Devin does this, 25.11): the owner marks "done" themselves.
+  // The :signal and :approved conditions of cards are not opened by this — only a real signal file opens them.
+  async function doneNoSig(a, btn) {
+    const sig = sigList(a.signal).join(" | ");
+    if (!confirm(t("c_done_no_sig", { sig, name: a.name || a.id }))) return;
+    btn.disabled = true;
+    try {
+      await write([
+        { op: "update", path: "agents/" + a.id, data: { state: "review", done_at: new Date().toISOString() }, ifVersion: a._v },
+        logOp(tEn("s061") + (a.name || a.id) + tEn("s060") + sig + ")", "warn")
+      ]);
+      releaseActionSelection(btn);
+      toast(t("s062"));
+    } catch (e) { saveErr(e, btn); }
+  }
+
+  async function archiveAgent(a, on, btn) {
+    btn.disabled = true;
+    const D = { __delete__: true };
+    const data = on ? { archived: true, archived_at: new Date().toISOString(), done_at: D, signal: D, signal_file: D, signal_status: D, since: D, autoarchive: D }
+                    : { archived: D, archived_at: D };
+    try {
+      await write([{ op: "update", path: "agents/" + a.id, data, ifVersion: a._v }, logOp((on ? tEn("s064") : tEn("s063")) + (a.name || a.id), "info")]);
+      releaseActionSelection(btn);
+      toast(on ? t("s066") : t("s065"));
+    } catch (e) { saveErr(e, btn); }
+  }
+
+  // "Checked — to archive" of a session in "done": like the coordinator archive command — free and archived; done_at and the
+  // signal name stay for the trail (the summary shows sessions archived within a day).
+  async function archiveReviewed(a, btn) {
+    btn.disabled = true;
+    const D = { __delete__: true };
+    const data = { state: "idle", archived: true, archived_at: new Date().toISOString(), signal: D, signal_status: D, since: D, autoarchive: D };
+    try {
+      await write([{ op: "update", path: "agents/" + a.id, data, ifVersion: a._v }, logOp(tEn("s067") + (a.name || a.id), "info")]);
+      releaseActionSelection(btn);
+      toast(t("s066"));
+    } catch (e) { saveErr(e, btn); }
+  }
+
+  // ---- rendering ----
+  // a follow-up (followup) — a new task of the same session with its own signal; an amendment (amend) — to the running task, same signal
+  function addKind(p) { return p.followup ? t("s069") : p.amend ? t("s068") : ""; }
+  function intoBusy(p) {
+    const ag = p.agent && st.agents.find(x => x.id === p.agent);
+    return !!ag && !isArchived(ag) && ag.state === "busy";
+  }
+  // how many texts of the card can be sent to a working session right now: a locked card and a queued text do not count
+  function toRunning(a, view) {
+    if (!a.unlocked_at && afterState(a).st !== "ok") return 0;
+    return (a.pastes || []).filter((p, i) => !p.sent_at && !p.ok_at && addKind(p) && intoBusy(p) && (a.unlocked_at || !queueBlock(a, i, view))).length;
+  }
+  function renderAsks() {
+    const box = $("asks"); box.replaceChildren();
+    const open = vis(st.asks).filter(a => !a.done);
+    const done = vis(st.asks).filter(a => a.done);
+    if (loaded) {                                                  // forget the collapsed state of closed and deleted cards
+      const live = new Set(st.asks.filter(a => !a.done).map(a => a.id));
+      let ch = false; for (const id of [...collapsed]) if (!live.has(id)) { collapsed.delete(id); ch = true; }
+      if (ch) saveCollapsed();
+    }
+    if (!open.length) {
+      box.append(h("div", { class: "empty", text: loaded ? t("s071") : t("s070") }));
+    } else {
+      const grid = h("div", { class: "asks" });
+      const view = queueView();                                  // the queue order — once for every text below
+      for (const a of open) {
+        const isNow = /^(сейчас|now)/i.test(a.when || "");
+        const stale = unsentDays(a);
+        const lock = a.unlocked_at ? { st: "ok", why: [] } : afterState(a);
+        const locked = lock.st !== "ok";
+        const card = h("article", { id: "ask-" + a.id, class: "ask " + (isNow ? "now" : "later") + (stale ? " stale" : "") + (locked ? " locked" : "") });
+        const umin = unsentMin(a);                                     // the minute tick catches the 1-day threshold — the tile appears by itself
+        if (isNow && !isNaN(umin)) card.setAttribute("data-wait", new Date(umin).toISOString());
+        const fold = h("button", { class: "fold", type: "button", title: t("s072") });
+        const setFold = (c) => { card.classList.toggle("collapsed", c); fold.textContent = c ? "▸" : "▾"; fold.setAttribute("aria-expanded", c ? "false" : "true"); };
+        fold.addEventListener("click", () => { const c = !collapsed.has(a.id); if (c) collapsed.add(a.id); else collapsed.delete(a.id); saveCollapsed(); setFold(c); });
+        const run = toRunning(a, view);
+        // 🔒 in the heading: the card is locked by a condition or all its texts are queued — visible on a collapsed one too
+        const pz = a.pastes || [];
+        const queued = (!a.unlocked_at && !locked) ? pz.map((p, i) => queueBlock(a, i, view)) : pz.map(() => "");
+        const hdrLock = locked || (queued.some(Boolean) && !pz.some((p, i) => !isMalformedPaste(p) && !p.sent_at && !p.ok_at && !queued[i]));
+        card.append(h("div", { class: "ask-top" }, h("h3", null, hdrLock ? h("span", { class: "lock-ico", title: t("s073"), text: "🔒" }) : null,
+          badge(a.id), h("span", { class: "aid", text: a.id }), a.title || "",
+          run ? h("span", { class: "chip waiting ask-run", text: t("s074") }) : null),
+          h("span", { class: "when " + (isNow ? "now" : "later"), text: a.when || "" }), fold));
+        setFold(collapsed.has(a.id));
+        if (stale) card.append(h("div", { class: "stale-ask", "data-days": new Date(unsentMin(a)).toISOString(), "data-plural": "s077", text: plural("s077", stale) }));
+        if (a.why) card.append(h("p", null, pathify(a.why)));
+        if (a.where) card.append(h("div", { class: "where" }, h("b", { text: t("s078") }), pathify(a.where)));
+        const pastes = a.pastes || [];
+        const steps = !!a.steps;
+        const passed = p => !!(p.ok_at || (p.agent && p.sent_at));
+        const firstOpen = steps ? pastes.findIndex(p => !isMalformedPaste(p) && !passed(p)) : -1;      // the only open step; the ones after it are hidden
+        const qline = locked ? "" : queueLine(pastes, queued, i => !(steps && firstOpen >= 0 && i > firstOpen));
+        if (locked || qline) {
+          const fail = lock.st === "fail";
+          const whyEn = locked ? lock.why.join("; ") : "first " + qline;
+          const why = serverReason(whyEn);
+          const ub = h("button", { class: "small", type: "button", text: t("u_open_out_of_turn") });
+          ub.disabled = !online;
+          ub.addEventListener("click", () => unlockAsk(a, why, fail, ub, whyEn));
+          card.append(h("div", { class: "lock-line" + (fail ? " fail" : "") },
+            h("span", { text: fail ? t("s080") + why + t("s079")
+                                   : locked ? t("s083") + why + t("s082") : t("s081") + why + "." }), ub));
+        }
+        if (a.unlocked_at) card.append(h("div", { class: "unlock-note", text: t("s084") + hm(a.unlocked_at) }));
+        if (locked) {
+          if (pastes.length) card.append(h("div", { class: "paste-hidden", text: plural("p_texts_locked", pastes.length) }));
+          grid.append(card);
+          continue;
+        }
+        const forAgent = pastes.some(p => p.agent);
+        const holder = isNow ? card : keepOpen(h("details", { class: "later-pastes" }, h("summary", { text: plural("p_texts_to_paste", pastes.length) })), "pastes:" + a.id);
+        let lastPassed = -1;                                                  // only the last passed owner's block can be undone
+        if (steps) for (let j = (firstOpen < 0 ? pastes.length : firstOpen) - 1; j >= 0; j--) { if (!pastes[j].agent && pastes[j].ok_at) { lastPassed = j; break; } }
+        // a card returned from "Done recently" (every text of it is through): a deferred card's texts open by themselves
+        const through = pastes.length > 0 && (steps ? firstOpen < 0 : forAgent && closesOnSend(a, pastes));
+        if (!isNow && through && !autoOpened.has(a.id)) { autoOpened.add(a.id); holder.open = true; openDet.add("pastes:" + a.id); }
+        pastes.forEach((p, i) => {
+          if (steps && firstOpen >= 0 && i > firstOpen) return;
+          if (isMalformedPaste(p)) {                  // a malformed entry — only diagnostic text, no buttons
+            const hl = h("span", { text: t("u_malformed") });
+            holder.append(h("div", { class: "paste is-malformed" }, h("div", { class: "paste-head" }, hl), h("pre", { text: p.text || "" })));
+            return;
+          }
+          if (!(p.agent) && p.ok_at) {                // a done text is collapsed to a heading with ✓ and time (▸ — expand); "Bring back" removes the mark
+            const undo = h("button", { class: "small", type: "button", text: steps ? t("s088") : t("s087") });
+            undo.disabled = !online;
+            undo.addEventListener("click", () => passPaste(a, i, undo, false));
+            const dl = h("span", { text: "✓ " + (p.label || (steps ? t("s092") : t("s091"))) + (steps ? t("s090") : t("s089")) + hm(p.ok_at) });
+            const dh = h("div", { class: "paste-head" }, dl, h("span", { class: "paste-acts" }, !steps || i === lastPassed ? undo : null));
+            const db = h("div", { class: "paste is-done" }, dh, h("pre", null, pathify(p.text)));
+            foldPaste(db, dl, a.id + ":" + i + ":" + p.ok_at);
+            holder.append(db);
+            return;
+          }
+          if (queued[i]) {                             // an earlier text of the same session is not sent yet
+            holder.append(h("div", { class: "paste queued", text: "🔒 " + (p.label || t("s091")) + " → " + agentName(p.agent) + t("s093") + serverReason(queued[i]) }));
+            return;
+          }
+          const pre = h("pre", null, pathify(p.text));
+          const hl = h("span", { text: (p.label || t("s091")) + (p.agent ? " → " + agentName(p.agent) : "") + (p.sent_at && addKind(p) ? " (" + addKind(p) + ")" : "") });
+          // new or existing session — by the session itself: a text never sent to it (no since/done_at/signal) — new;
+          // follow-up and amendment have their own mark: into a running session — orange (not to miss), into a stopped one — grey
+          let kind = null;
+          if (p.agent && !p.sent_at && addKind(p)) {
+            const run = intoBusy(p);
+            kind = h("span", { class: "chip " + (run ? "waiting" : "idle"), text: (run ? t("s094") : "") + addKind(p) });
+          } else if (p.agent && !p.sent_at) {
+            const ag = st.agents.find(x => x.id === p.agent);
+            const fresh = !!ag && !p.followup && !p.amend && !ag.since && !ag.done_at && !ag.signal_file
+              && !st.asks.some(b => (b.pastes || []).some(q => q.agent === p.agent && q.sent_at));
+            kind = h("span", { class: "chip " + (fresh ? "ok" : "idle"), text: fresh ? t("s096") : t("s095") });
+          }
+          const head = h("div", { class: "paste-head" }, hl, kind);
+          const acts = h("span", { class: "paste-acts" });
+          if (p.agent && p.sent_at) {                 // a sent text is collapsed to a heading (paler), with ✓ and time; ▸ — expand; "Copy" — to send again
+            acts.append(h("span", { class: "sent", text: t("s097") + hm(p.sent_at) }),
+              h("button", { class: "small", type: "button", onclick: () => copyText(p.text || "", pre), text: t("s098") }));
+          } else {
+            acts.append(h("button", { class: "small", type: "button", onclick: () => copyText(p.text || "", pre), text: t("s098") }));
+            if (!p.agent) {                              // every owner text has: "Passed" in steps, "Done" in an ordinary card
+              const ok = h("button", { class: steps ? "small primary" : "small", type: "button", text: steps ? t("s100") : t("s099") });
+              ok.disabled = !online;
+              ok.addEventListener("click", () => passPaste(a, i, ok, true));
+              acts.append(ok);
+            }
+            if (p.agent) {
+              const sb = h("button", { class: "small primary", type: "button", text: t("s101") });
+              sb.disabled = !online;
+              sb.addEventListener("click", () => sendPaste(a, i, sb));
+              acts.append(sb);
+            }
+          }
+          head.append(acts);
+          const pb = h("div", { class: "paste" + (p.agent && p.sent_at ? " is-sent" : "") }, head, pre);
+          if (p.agent && p.sent_at) foldPaste(pb, hl, a.id + ":" + i + ":" + p.sent_at);
+          holder.append(pb);
+        });
+        if (steps && firstOpen >= 0 && firstOpen < pastes.length - 1) {
+          holder.append(h("div", { class: "paste-hidden", text: plural("p_steps_hidden", pastes.length - 1 - firstOpen) }));
+        }
+        if (!isNow && pastes.length) card.append(holder);
+        // an ordinary card whose session texts are all sent is opened only by "Bring back" from the done ones (often by mistake) — the button moves it back
+        const reopened = !steps && forAgent && closesOnSend(a, pastes);
+        if ((!forAgent && !steps) || (steps && firstOpen < 0) || reopened) {      // a steps card with every step through (reopened) or with no steps
+          const btn = h("button", { class: "primary", type: "button", text: reopened ? t("s104") : t("s099") });
+          btn.disabled = !online;
+          btn.addEventListener("click", () => markAsk(a, true, btn));
+          card.append(h("div", { class: "btns" }, btn));
+        }
+        grid.append(card);
+      }
+      box.append(grid);
+    }
+    if (done.length) {
+      const recent = done.slice().sort((x, y) => String(y.done_at || "").localeCompare(String(x.done_at || ""))).slice(0, 10);
+      const det = keepOpen(h("details", { class: "done-asks" }, h("summary", { text: plural("p_done_recent", recent.length) })), "done-asks");
+      const ul = h("ul");
+      for (const a of recent) {
+        const back = h("button", { class: "small", type: "button", text: t("s087") });
+        back.disabled = !online;
+        back.addEventListener("click", () => markAsk(a, false, back));
+        ul.append(h("li", null, h("span", { class: "aid", text: a.id }), (a.title || "") + " ", back));
+      }
+      det.append(ul); box.append(det);
+    }
+  }
+
+  // Devin sessions — the name starts with "Devin"; the group field ("devin" | "code") overrides.
+  // Inside a group — by state: done → working → awaiting the next step → free. Archived ones — a separate list.
+  const groupOf = (a) => (a.group === "devin" || a.group === "code") ? a.group : (/^devin/i.test(a.name || "") ? "devin" : "code");
+  function renderAgents() {
+    const qview = queueView();
+    const boxes = { devin: $("agents-devin"), code: $("agents-code") };
+    const empty = { devin: t("s107"), code: t("s106") };
+    for (const g of ["devin", "code"]) {
+      const box = boxes[g]; box.replaceChildren();
+      const list = vis(st.agents).filter(a => groupOf(a) === g && !isArchived(a));
+      const active = list.filter(a => (a.state || "idle") !== "idle").length;
+      const cnt = $("cnt-" + g); cnt.textContent = active ? String(active) : "0";
+      cnt.className = "cnt" + (list.some(a => a.state === "review") ? " ok" : "");
+      $("tail-" + g).textContent = list.length ? (t("s109") + list.length + t("s108") + (list.length - active)) : "";
+      if (!list.length) { box.append(h("div", { class: "empty", text: empty[g] })); continue; }
+      for (const s of AORDER) {
+        const part = list.filter(a => (AORDER.includes(a.state) ? a.state : "idle") === s);
+        if (!part.length) continue;
+        if (s === "review") part.sort((x, y) => String(x.done_at || "").localeCompare(String(y.done_at || "")));
+        const grid = h("div", { class: "sub-grid" });
+        for (const a of part) grid.append(agentCard(a, qview));
+        box.append(h("div", { class: "sub" }, h("div", { class: "sub-h" }, h("span", { class: "chip " + s, text: AHEAD[s] }), h("span", { class: "n", text: String(part.length) })), grid));
+      }
+    }
+    const arch = vis(st.agents).filter(isArchived).sort((x, y) => String(y.archived_at || "").localeCompare(String(x.archived_at || "")));
+    const ab = $("agents-arch"); ab.replaceChildren();
+    if (arch.length) {
+      const det = keepOpen(h("details", { class: "arch" }, h("summary", { text: plural("p_sessions_archive", arch.length) })), "arch");
+      const ul = h("ul");
+      for (const a of arch) {
+        const back = h("button", { class: "small", type: "button", text: t("s087") });
+        back.disabled = !online;
+        back.addEventListener("click", () => archiveAgent(a, false, back));
+        const li = h("li", null, h("span", { class: "t" }, badge(a.id), h("b", { text: a.name || a.id }), a.task || ""), back);
+        li.title = (a.task || "") + (a.archived_at ? t("s111") + fmt(a.archived_at) : "");
+        ul.append(li);
+      }
+      det.append(ul); ab.append(det);
+    }
+  }
+
+  const BUSY_NOSIG_H = 3;
+  // the Claude limit is exhausted (5 h or week at 100 %, reset ahead; like claude_limit on the server): Claude Code is stopped,
+  // ai-review Devin waits for the reset — "working" without a signal is not "stuck" then. Until the reset the figure does not go down — the old one is true too.
+  function claudeLimit() {
+    const m = st.max; if (!m) return null;
+    const now = Date.now(); let until = 0, what = "";
+    for (const [k, r, nm] of [["daily", "daily_resets", t("s113")], ["weekly", "weekly_resets", t("s112")]]) {
+      const t = Date.parse(m[r] || "");
+      if (Number(m[k]) >= 100 && t > now && t > until) { until = t; what = nm; }
+    }
+    return until ? { until, what, txt: (new Date(until).toDateString() === new Date().toDateString() ? hm : fmt)(new Date(until).toISOString()) } : null;
+  }
+  // the threshold is the expected task time of its own (expect= on the text, 24.11), otherwise 3 h: long labs are not marked for nothing
+  const busyNoSig = (a) => a.state === "busy" && !a.signal_file && !isNaN(Date.parse(a.since || "")) && (Date.now() - Date.parse(a.since)) / 3600000 >= (Number(a.expect_h) || BUSY_NOSIG_H);
+  // the card the session works on (25.11, like agent_ask on the server): the last text sent to it with its signal
+  // (expected or arrived), otherwise the last text sent to it at all
+  function agentAsk(a) {
+    const want = sigList(a.signal), got = a.signal_file || "";
+    let best = null, bestAt = "", any = null, anyAt = "";
+    for (const k of st.asks || []) for (const p of k.pastes || []) {
+      if (!p || p.agent !== a.id || !p.sent_at) continue;
+      const at = String(p.sent_at), sigs = sigList(p.signal);
+      if (at > anyAt) { any = k; anyAt = at; }
+      if (sigs.some(sg => want.includes(sg) || (got && got.startsWith(sg))) && at > bestAt) { best = k; bestAt = at; }
+    }
+    const main = best || any, mainAt = best ? bestAt : anyAt;
+    // amendments (amend) of this session sent later are in other cards; by send time, the last one at the end
+    const last = (k) => (k.pastes || []).filter(p => p && p.agent === a.id && p.amend).map(p => String(p.sent_at || "")).sort().pop() || "";
+    const amends = main ? (st.asks || []).filter(k => k.id !== main.id && last(k) > mainAt).sort((x, y) => (last(x) < last(y) ? -1 : 1)) : [];
+    return main ? { main, amends } : null;
+  }
+  const askLink = (k) => {
+    const lnk = h("span", { class: "aid ask-link", title: k.done ? t("s115") : t("s114"), text: k.id });
+    if (!k.done) lnk.addEventListener("click", () => revealTarget("ask-" + k.id));
+    return lnk;
+  };
+  function agentCard(a, view) {
+    const s = AORDER.includes(a.state) ? a.state : "idle";
+    const card = h("div", { class: "agent " + s },
+      h("div", { class: "nm" }, badge(a.id), h("span", { class: "aid", title: t("s116"), text: a.id }), a.name || "",
+        s === "busy" && a.since ? h("span", { class: "hint", text: t("s117") + hm(a.since) }) : null),
+      h("div", { class: "tk" }, pathify(a.task || "")));
+    if (s === "idle" && a.task) card.title = a.task;
+    const lk = agentLock(a, view);
+    if (lk && lk.met) card.append(h("div", { class: "agent-met", text: t("s118") }));
+    else if (lk) { card.classList.add("locked"); card.append(h("div", { class: "agent-lock" + (lk.fail ? " fail" : ""), text: t("s119") + serverReason(lk.why) })); }
+    const ak = (s === "busy" || s === "review") ? agentAsk(a) : null;
+    if (ak) {                                          // the number of the card whose pass is running or submitted (owner 25.11), and amendments to it
+      const row = h("div", { class: "sg" }, t("s121"), askLink(ak.main), t("s120"));   // not "done": it was confused with the session work (owner 25.11)
+      const n = ak.amends.length;                      // there may be many amendments — the last one and the count
+      if (n) row.append(t("s123"), askLink(ak.amends[n - 1]), n > 1 ? plural("p_amendments", n) : "");
+      card.append(row);
+    }
+    if (s === "busy" && a.signal) card.append(h("div", { class: "sg", text: t("s124") + sigList(a.signal).join(" | ") }));
+    // "working" longer than 3 h without a signal — the agent may have stopped after the text (Devin does this): check its chat
+    const lim = s === "busy" ? claudeLimit() : null;
+    if (lim) card.append(h("div", { class: "agent-pause", text: t("s126") + lim.what + t("s125") + lim.txt + " — " +
+      (groupOf(a) === "code" ? t("s128") : t("s127")) }));
+    if (s === "busy" && a.expect_h && !busyNoSig(a) && !lim) card.append(h("div", { class: "hint", text: t("s130") + a.expect_h + t("s129") }));
+    if (s === "busy" && busyNoSig(a) && !lim) card.append(h("div", { class: "stale", text: t("s132") + Math.floor((Date.now() - Date.parse(a.since)) / 3600000) + t("s131") }));
+    if (a.signal_file) {                              // the arrived signal: file name and its status from the header (DONE, FAILED, …)
+      const sg = h("div", { class: "sg" }, t("s133") + a.signal_file + " ");
+      if (a.signal_status) sg.append(h("span", { class: "chip " + (SIG_TONE[a.signal_status] || "idle"), text: a.signal_status }));
+      card.append(sg);
+    }
+    if (s === "busy" && !sigList(a.signal).length) {   // with a signal the session moves itself to "done" — no button needed
+      const btn = h("button", { class: "small primary", type: "button", text: t("s134") });
+      btn.disabled = !online;
+      btn.addEventListener("click", () => doneAgent(a, btn));
+      card.append(h("div", { class: "act" }, btn, h("span", { class: "hint", text: t("s135") })));
+    } else if (s === "busy") {                         // awaits a signal: if the agent finished but there is no file — mark manually
+      // the explanation as a hover hint, not a row on the card (owner 25.11)
+      const btn = h("button", { class: "small ghost", type: "button", style: "white-space: nowrap", text: t("s136"),
+        title: t("s137") });
+      btn.disabled = !online;
+      btn.addEventListener("click", () => doneNoSig(a, btn));
+      card.append(h("div", { class: "act" }, btn));
+    } else if (s === "review") {
+      // the server does not know whether the coordinator checked the pass: that is visible only when the session is put into the archive. Hanging longer than a day —
+      // highlighted; the button is for the owner who knows the pass is worked through (the coordinator archives it themselves, with the archive command)
+      const days = a.done_at ? Math.floor((Date.now() - Date.parse(a.done_at)) / 86400000) : 0;
+      const btn = h("button", { class: "small ghost", type: "button", text: t("s138") });
+      btn.disabled = !online;
+      btn.addEventListener("click", () => archiveReviewed(a, btn));
+      const info = a.done_at ? t("s139") + fmt(a.done_at) : "";
+      if (a.done_at) card.setAttribute("data-wait", a.done_at);        // the minute tick catches the 1-day threshold — the row appears by itself
+      card.append(h("div", { class: "act" }, btn, h("span", { class: "hint", text: info })));
+      if (days >= 1) card.append(h("div", { class: "stale", "data-days": a.done_at, "data-plural": "s141", text: plural("s141", days) }));
+    } else if (s === "idle") {
+      const btn = h("button", { class: "small ghost", type: "button", text: t("s142") });
+      btn.disabled = !online;
+      btn.addEventListener("click", () => archiveAgent(a, true, btn));
+      card.append(h("div", { class: "act" }, btn));
+    }
+    return card;
+  }
+
+  // Projects on top: the meta/board.projects entries (and the letters left in paused), each with "Pause" / "Bring back".
+  function renderProjects() {
+    const box = $("projects"); box.replaceChildren();
+    if (!loaded) return;
+    const pm = pausedMap(), names = Object.keys(projectMap());
+    for (const p of Array.from(new Set(names.concat(Object.keys(pm)))).sort()) {
+      const on = !!pm[p];
+      const nOpen = st.asks.filter(a => !a.done && projOf(a.id) === p).length;
+      const btn = h("button", { class: "small", type: "button", text: on ? t("s087") : t("s143") });
+      btn.disabled = !online;
+      btn.addEventListener("click", () => setPause(p, !on, btn));
+      const chip = h("div", { class: "pchip" + (on ? " paused" : "") },
+        h("span", projAttrs(p)),
+        h("span", { class: "pn" }, on ? "" : (nOpen ? h("span", { class: "pcnt", text: String(nOpen) }) : null)),
+        btn);
+      chip.title = on ? t("s147") + fmt(pm[p]) + t("s146") : (nOpen ? plural("p_open_cards", nOpen) : t("s144"));
+      box.append(chip);
+    }
+  }
+  async function setPause(p, on, btn) {
+    const name = projName(p);
+    if (on && !confirm(t("c_pause_project", { name }))) return;
+    btn.disabled = true;
+    const pm = Object.assign({}, pausedMap());
+    if (on) pm[p] = new Date().toISOString(); else delete pm[p];
+    try {
+      await write([{ op: "update", path: "meta/board", data: { paused: pm }, ifVersion: st.meta ? st.meta._v : undefined },
+                   logOp((on ? tEn("s151") : tEn("s150")) + name, "info")]);
+      toast(on ? t("s153") + name + t("s154") : t("s153") + name + t("s152"));
+    } catch (e) { saveErr(e, btn); }
+  }
+
+  function renderSummary() {
+    const open = vis(st.asks).filter(a => !a.done);
+    const now = open.filter(a => /^(сейчас|now)/i.test(a.when || "")).length;
+    const staleN = open.filter(a => unsentDays(a) > 0).length;
+    const qview = queueView();
+    const runN = open.reduce((n, a) => n + toRunning(a, qview), 0);
+    const lim = claudeLimit();     // texts into working sessions: they can be sent at once
+    const live = vis(st.agents).filter(a => !isArchived(a));
+    const n = (s) => live.filter(a => a.state === s).length;
+    const locks = new Map(live.filter(a => a.state === "waiting").map(a => [a.id, agentLock(a, qview)]));
+    const lockedN = [...locks.values()].filter(l => l && !l.met).length, metN = [...locks.values()].filter(l => l && l.met).length;
+    const readyN = live.filter(a => a.state === "waiting" && !locks.get(a.id) && open.some(k => (k.pastes || []).some(p => p.agent === a.id && !p.sent_at))).length;
+    const items = [
+      ["#sec-asks", open.length, t("s156") + (now ? t("s155") + now + ")" : ""), now ? "warn" : ""],
+      ...(staleN ? [["#sec-asks", staleN, t("s157"), "warn"]] : []),
+      ...(runN ? [["#sec-asks", runN, t("s158"), "warn"]] : []),
+      ["#sec-devin", n("review"), t("s159"), n("review") ? "ok" : ""],
+      ["#sec-devin", n("busy"), t("s160"), "run"],
+      ...(lim && n("busy") ? [["#sec-devin", n("busy"), t("s163") + lim.what + t("s162") + lim.txt + t("s161"), "warn"]] : []),
+      ...(!lim && live.some(busyNoSig) ? [["#sec-devin", live.filter(busyNoSig).length, t("s164"), "warn"]] : []),
+      // "awaiting the next step": the session holds its work (lab, owner decision, text); "text ready" — it has an unsent text on a card
+      ["#sec-devin", n("waiting"), t("s168") + ((readyN || lockedN || metN) ? " (" + [readyN ? t("s167") + readyN : "", metN ? t("s166") + metN : "", lockedN ? t("s165") + lockedN : ""].filter(Boolean).join(", ") + ")" : ""), readyN || metN ? "warn" : ""],
+      ["#sec-streams", vis(st.streams).filter(r => !streamDone(r)).length, plural("p_branches_active", vis(st.streams).filter(r => !streamDone(r)).length), ""],
+    ];
+    const cv = coordVis();
+    if (cv) {
+      const u = cv.reduce((a, c) => a + (c.mark ? c.count : 0), 0), nm = cv.filter(c => !c.mark && c.files);
+      // whose unread — right in the summary: "alpha 1, beta 2"; without a "Read up to" mark — by name
+      const who = cv.filter(c => c.mark && c.count).map(c => c.project + " " + c.count).join(", ");
+      items.push(["#mail", u, plural("p_mail_unread", u) + (who ? ": " + who : "") +
+        (nm.length ? t("s171") + nm.map(c => c.project).join(", ") + ")" : ""), u || nm.length ? "warn" : ""]);
+    }
+    // live rules (coord/rules.md, 25.11): who has not marked the latest version in status
+    if (cv) {
+      const rv = (cv.find(c => c.rules_ver) || {}).rules_ver;
+      if (rv) {
+        const late = cv.filter(c => (c.rules || 0) < rv || c.rules_bad);
+        const behind = late.filter(c => !c.rules_bad).map(c => c.project), bad = late.filter(c => c.rules_bad).map(c => c.project);
+        // a mark not in the form (without a number) — separate from "not read"
+        const parts = (behind.length ? [t("s173") + behind.join(", ")] : []).concat(bad.length ? [t("s172") + bad.join(", ")] : []);
+        // the hover hint — what to do (different for "not recognized" and "not read")
+        const tip = (behind.length ? [t("s174")] : [])
+          .concat(bad.length ? [t("s176") + rv + t("s175") +
+            t("s177")] : []).join("\n");
+        items.push(["#mail", late.length, t("s179") + rv + (parts.length ? ": " + parts.join("; ") : t("s178")), late.length ? "warn" : "", tip]);
+      }
+    }
+    // NEEDS DECISION and FAILED in arrived signals — a separate number (H4): the coordinator awaits them
+    const badSig = st.signals.filter(x => x.status === "NEEDS DECISION" || x.status === "FAILED").length;
+    if (badSig) items.push(["#signals", badSig, plural("p_bad_signals", badSig), "warn"]);
+    const box = $("summary"); box.replaceChildren();
+    if (!loaded) return;
+    for (const [href, v, label, cls, tip] of items) {
+      const a = h("a", { href, class: (cls || "") + (v || cls === "warn" ? "" : " zero") }, h("b", { text: String(v) }), label);
+      if (tip) a.title = tip;
+      // the page address is not changed: no jumping after an auto-reload
+      a.addEventListener("click", (ev) => { if (href.charAt(0) === "#" && revealTarget(href.slice(1))) ev.preventDefault(); });
+      box.append(a);
+    }
+    const c = $("cnt-asks"); c.textContent = String(open.length); c.className = "cnt" + (now ? " hot" : "");
+  }
+
+  // One "Quotas and limits" card, one button. The fields are always empty: current values as captions next to them,
+  // only non-empty fields are sent. Document versions are refreshed at every state read.
+  const MAXF = [["m-day", "daily"], ["m-week", "weekly"], ["m-fable", "fable_weekly"]];
+  const QFIELDS = [["q-day", "quota", "daily"], ["q-week", "quota", "weekly"]].concat(MAXF.map(([id, k]) => [id, "max", k]));
+  const quotaFormState = { versions: { quota: 0, max: 0 } };
+  function syncQuotaVersions() {
+    quotaFormState.versions.quota = st.quota ? (st.quota._v || 0) : 0;
+    quotaFormState.versions.max = st.max ? (st.max._v || 0) : 0;
+  }
+  function renderQuotaCurrent() {
+    syncQuotaVersions();
+    for (const [id, doc, k] of QFIELDS) {
+      const src = doc === "quota" ? st.quota : st.max, cur = $(id + "-cur");
+      if (cur) cur.textContent = src && src[k] != null ? t("s182") + src[k] + "%" : t("s181");
+    }
+  }
+  // ==forms== — building merge entries of the manual forms: pure functions without DOM.
+  // test-quota-user.js cuts this block out and checks the functions directly — they must not diverge.
+  // merge by windows: a changed window — "manual" without the other reset (and its "≈"), an unchanged one keeps
+  // its marks/source (for a window without a mark of its own pin fixes the old common ones); one window can be
+  // edited without the other — merge writes only the changed one anyway, and an empty field (null) is not a deletion.
+  function finishManual(data, pin, now) {
+    Object.assign(data, pin);           // the marks of unchanged windows — into the same entry
+    data.at = now; data.src = "manual"; // manual entry removes the "no login"/"parse failed" marks
+    data.login = { __delete__: true }; data.login_reason = { __delete__: true }; data.login_at = { __delete__: true };
+    data.parse = { __delete__: true }; data.parse_reason = { __delete__: true }; data.parse_at = { __delete__: true };
+    return data;
+  }
+  function geminiMerge(d, w, oq, now) {
+    const data = {}, pin = {}; let changed = false;
+    for (const [v, k] of [[d, "daily"], [w, "weekly"]]) {
+      if (v != null && v !== oq[k]) {
+        data[k] = v; data[k + "_at"] = now; data[k + "_src"] = "manual";
+        data[k + "_reset"] = { __delete__: true };        // a window reset from another source does not belong to its figure
+        data[k + "_reset_approx"] = { __delete__: true }; // and its "≈" goes away with the reset
+        changed = true;
+      } else if (oq[k] != null && oq[k + "_at"] == null && oq.at) {
+        pin[k + "_at"] = oq.at;
+        if (oq[k + "_src"] == null && oq.src) pin[k + "_src"] = oq.src;
+      }
+    }
+    return changed ? finishManual(data, pin, now) : null;
+  }
+  function maxMerge(vals, om, now) {
+    const data = {}, pin = {}; let changed = false;
+    for (const k of ["daily", "weekly", "fable_weekly"]) {
+      const v = vals[k];
+      if (v != null && v !== om[k]) {
+        data[k] = v; data[k + "_at"] = now; data[k + "_src"] = "manual";
+        if (k !== "fable_weekly") { data[k + "_resets"] = { __delete__: true }; data[k + "_resets_approx"] = { __delete__: true }; }   // the other reset — together with "≈"
+        changed = true;
+      } else if (om[k] != null && om[k + "_at"] == null && om.at) {
+        // the window is untouched but has no mark of its own — fix the old common one, otherwise the new at=now
+        // would wrongly refresh it too (and the source as well, if the common src was not "manual")
+        pin[k + "_at"] = om.at;
+        if (om[k + "_src"] == null && om.src) pin[k + "_src"] = om.src;
+      }
+    }
+    return changed ? finishManual(data, pin, now) : null;
+  }
+  // malformed paste entries are kept index-for-index: clicks send the same paste index the server stores,
+  // while property access on the page stays safe. The replacement is display-only; writes use rawPaste().
+  function isMalformedPaste(p) {
+    return !p || typeof p !== "object" || Array.isArray(p) || p.malformed === true;
+  }
+  function rawPaste(p) {
+    return p && typeof p === "object" && p.malformed === true && Object.prototype.hasOwnProperty.call(p, "_raw") ? p._raw : p;
+  }
+  function cleanPaste(p) {
+    if (!isMalformedPaste(p)) return p;
+    const q = { malformed: true, label: t("u_malformed"), text: p == null ? "" : String(p) };
+    Object.defineProperty(q, "_raw", { value: p, enumerable: false });
+    return q;
+  }
+  // ==/forms==
+  function setupQuota() {
+    const f = $("quota-form");
+    const num = (id) => { const raw = $(id).value.trim(); return raw === "" ? null : parseInt(raw, 10); };
+    const bad = (v) => v != null && !(v >= 0 && v <= 100);
+    renderQuotaCurrent();
+    f.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const ops = [], now = new Date().toISOString();
+      const d = num("q-day"), w = num("q-week");
+      const oq = st.quota || {};
+      if (bad(d) || bad(w)) { toast(t("s183")); return; }
+      const gdata = geminiMerge(d, w, oq, now);           // null when nothing changed
+      if (gdata) ops.push({ op: "merge", path: "meta/quota", data: gdata, ifVersion: quotaFormState.versions.quota });
+      const om = st.max || {}, vals = {};
+      for (const [id, k] of MAXF) {
+        const v = num(id);
+        if (bad(v)) { toast(t("s183")); return; }
+        vals[k] = v;
+      }
+      const data = maxMerge(vals, om, now);
+      if (data) ops.push({ op: "merge", path: "meta/quota-max", data, ifVersion: quotaFormState.versions.max });
+      if (!ops.length) { toast(t("s184")); return; }
+      const btn = f.querySelector("button"); btn.disabled = true;
+      try {
+        await write(ops);
+        for (const [id] of QFIELDS) $(id).value = "";   // the field is empty again; the accepted value appears as a caption after refresh
+        toast(ops.length > 1 ? t("s187") : ops[0].path === "meta/quota" ? t("s186") : t("s185"));
+      }
+      catch (e) {
+        toast(e && e.status === 409 ? t("s188")
+                                    : t("s189") + serverError(e && e.message || e));
+        await refresh(true);                            // refresh does not touch the entered values; after a 409 the versions are already fresh
+      }
+      btn.disabled = false;
+    });
+  }
+
+  function streamRow(r) {
+    const [stLabel, stClass] = STATUS[r.status] || [r.status || "", "s-wait"];
+    const stages = r.stages || {};
+    const chain = h("div", { class: "chain" });
+    let first = true;
+    for (const k of STAGES) {
+      const sg = stages[k];
+      if (!sg || sg.s === "skip") continue;
+      if (!first) chain.append(h("span", { class: "arr", text: "→" }));
+      first = false;
+      const cur = sg.s === "run" || sg.s === "owner" || sg.s === "fail" || sg.s === "blocked";
+      const el = h("span", { class: "step s-" + (sg.s || "wait") + (cur ? " cur" : ""), text: (SYM[sg.s] || "○") + " " + (STAGE_LABEL[k] || k) + (cur && sg.t ? " · " + sg.t : "") });
+      if (sg.t) el.title = sg.t;
+      chain.append(el);
+    }
+    const row = h("div", { class: "srow st-" + (r.status || "wait") },
+      h("div", { class: "srow-top" }, h("span", { class: "sname" }, badge(r.id), r.name || ""),
+        h("span", { class: "sright" }, h("span", { class: "supd", text: r.updated_at ? t("s191") + fmt(r.updated_at) : t("s190") }),   // the time is written by the server at every branch edit
+          h("span", { class: "status " + stClass, text: stLabel }))),
+      chain,
+      r.now ? h("div", { class: "snow" }, h("b", { text: t("s192") }), pathify(r.now)) : null);
+    if (r.branch) row.title = r.branch;
+    return row;
+  }
+  // A ready branch without steps still waiting (rollout on the owner etc.) goes into the collapsed list.
+  const PENDING = ["run", "owner", "fail", "blocked"];
+  const streamDone = (r) => !!r.parked || (r.status === "done" && !Object.values(r.stages || {}).some(sg => sg && PENDING.includes(sg.s)));
+  function renderStreams() {
+    const box = $("streams"); box.replaceChildren();
+    const all = vis(st.streams);
+    if (!all.length) { box.append(h("div", { class: "empty", text: loaded ? t("s194") : t("s193") })); return; }
+    const active = all.filter(r => !streamDone(r)), parked = all.filter(streamDone);
+    $("cnt-streams").textContent = String(active.length);
+    for (const r of active) box.append(streamRow(r));
+    if (parked.length) {
+      const det = keepOpen(h("details", { class: "done-asks" }, h("summary", { text: plural("p_streams_done", parked.length) })), "parked");
+      const ul = h("ul");
+      for (const r of parked) ul.append(h("li", null, badge(r.id), h("b", { text: r.name || "" }), " — ", pathify(r.now || "")));
+      det.append(ul); box.append(det);
+    }
+  }
+
+  // reset time for the Devin and Claude bars: ISO in the future → formatted; past → "stale",
+  // only if the window mark is older than the reset (like _reset in the summary). freeOk — show a manual caption ("12.11") as is.
+  // approx — the "≈" mark: the script sets it on the <window>_(resets|reset)_approx field when the reset from the page
+  // was a rough "Resets in N" (rounding down to a whole unit — we take the upper bound);
+  // an exact "Thu 12:00 PM" from the same page gets no mark — by the text format, not the source
+  const resetTxt = (v, at, freeOk, approx) => {
+    const ms = /^\d{4}-\d{2}-\d{2}[T ]/.test(v || "") ? Date.parse(v) : NaN;
+    if (isNaN(ms)) return freeOk ? (v || "") : "";
+    if (ms > Date.now()) return (approx ? "≈ " : "") + fmt(v);
+    const ta = Date.parse(at || "");
+    return (isNaN(ta) || ta < ms) ? t("s196") : "";   // bar() adds "reset " itself
+  };
+  // the "reset …" node of a bar: ISO time is marked data-reset (+ window mark, "≈") — the minute tick recalculates it in place
+  function resetNode(v, at, freeOk, approx) {
+    const txt = resetTxt(v, at, freeOk, approx);
+    const el = h("span", { text: txt ? t("s025") + txt : "" });
+    if (/^\d{4}-\d{2}-\d{2}[T ]/.test(v || "")) {
+      el.setAttribute("data-reset", v); el.setAttribute("data-rat", at || "");
+      if (approx) el.setAttribute("data-rapx", "1");
+    }
+    return el;
+  }
+  function bar(label, pct, rnode) {
+    const v = Math.max(0, Math.min(100, Number(pct) || 0));
+    // a grey bar — only when there are no figures at all (offBar below); with figures the "no login"/"parse failed"
+    // goes as a qline row — otherwise a fresh mark would grey fresh figures too (the red "exhausted" matters more)
+    const fill = h("div", { class: "fill" + (v >= 85 ? " crit" : v >= 60 ? " hi" : "") });
+    fill.style.width = v + "%";
+    return h("div", { class: "bar" }, h("div", { class: "bar-top" }, h("span", { text: label + ": " + v + " %" }), rnode || h("span")), h("div", { class: "track" }, fill));
+  }
+
+  // Where the bar figures come from and when they were written: "from the limits page" (browser script), "from the Claude Code status line" (max.json), "entered manually".
+  const qsrc = (s) => s === "userscript" ? t("s199") : s === "statusline" ? t("s198") : t("s197");
+  const ago = (iso) => {
+    const ms = Date.parse(iso || "");
+    if (isNaN(ms)) return t("s200");
+    const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (m < 1) return t("s201");
+    if (m < 60) return plural("p_minutes_ago", m);
+    const hh = Math.floor(m / 60);
+    if (hh < 24) return plural("p_hours_ago", hh);
+    return plural("p_days_ago", Math.floor(hh / 24));
+  };
+  const agoText = (iso) => ago(iso);
+  const cap = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  // The "no login" and "parse failed" marks are fresh if there was no entry with figures after them (at newer than *_at).
+  const qoff = (doc) => !!(doc && doc.login === false && !(Date.parse(doc.at || "") > Date.parse(doc.login_at || "")));
+  const qbad = (doc) => !!(doc && doc.parse === false && !(Date.parse(doc.at || "") > Date.parse(doc.parse_at || "")));
+  // Window captions — as on the bars (the Claude daily window is captioned "5 h", the caller passes it).
+  const WLAB = {};
+  // Age — a data-ago node (the minute tick recalculates in place); a manual window older than maxH hours is highlighted "long ago, update".
+  const agoNode = (iso, maxH) => {
+    const el = h("span", { "data-ago": (iso || "") + "|" + (maxH || "") });
+    agoFill(el); return el;
+  };
+  function agoFill(el) {
+    const kv = (el.getAttribute("data-ago") || "|").split("|"), iso = kv[0], maxH = Number(kv[1]);
+    const ms = Date.parse(iso || ""), old = !!maxH && (isNaN(ms) || (Date.now() - ms) / 3600000 > maxH);
+    el.textContent = agoText(iso) + (old ? t("s206") : "");
+    el.classList.toggle("qstale", old);
+  }
+  // The caption under the bars — in plain phrases: "5 h and week — from the limits page, 4 min ago. Fable — entered manually, 3 h ago."
+  // Windows with one source and one time mark (<window>_src, <window>_at; otherwise the common src/at) — one phrase.
+  const qline = (doc, wins, maxH, labels) => {
+    if (!doc) return null;
+    const lab = Object.assign({}, WLAB, labels || {});
+    const groups = [];
+    for (const k of wins || []) {
+      if (doc[k] == null) continue;
+      const at = doc[k + "_at"] || doc.at || "", src = doc[k + "_src"] || doc.src;
+      let g = groups.find((x) => x.at === at && x.src === src);
+      if (!g) { g = { at, src, names: [] }; groups.push(g); }
+      g.names.push(lab[k]);
+    }
+    const parts = groups.map((g) => {
+      const names = g.names.length > 1 ? g.names.slice(0, -1).join(", ") + t("s207") + g.names[g.names.length - 1] : g.names[0];
+      // "long ago, update" — only on a manual window: the script and the status line show their freshness themselves
+      const manual = qsrc(g.src) === t("s197");
+      return [cap(names) + " — " + qsrc(g.src)].concat(g.at ? [", ", agoNode(g.at, manual ? maxH : 0)] : []);
+    });
+    if (!parts.length && doc.at) parts.push([cap(qsrc(doc.src)) + ", ", agoNode(doc.at, 0)]);
+    if (qoff(doc)) parts.push([t("s208") + (doc.login_reason || "?") + "), ", agoNode(doc.login_at, 0)]);
+    if (qbad(doc)) parts.push([t("s209") + (doc.parse_reason || "?") + "), ", agoNode(doc.parse_at, 0)]);
+    if (!parts.length) return null;
+    const kids = [];
+    parts.forEach((p, i) => { if (i) kids.push(". "); kids.push(...p); });
+    kids.push(".");
+    return h("p", { class: "qsrc" }, ...kids);
+  };
+  // An empty grey bar when there are no figures at all ("no login" / "parse failed").
+  const offBar = (label) => {
+    const fill = h("div", { class: "fill" });
+    fill.style.width = "0";
+    return h("div", { class: "bar off" },
+      h("div", { class: "bar-top" }, h("span", { text: label }), h("span", { text: "" })),
+      h("div", { class: "track" }, fill));
+  };
+
+  // Quotas in the header: "Claude 5 h ▬ 13 % · week ▬ 40 % · Fable ▬ 15 %   Devin day ▬ 0 % · week ▬ 18 %".
+  // The group hint — the same phrases as under the card bars, plus the reset time; a manual figure older than the window — in orange.
+  function renderHeadQuota(mx, oq, mq) {
+    const box = $("hq"); box.replaceChildren();
+    const oldManual = (doc, k, maxH) => {
+      const src = doc[k + "_src"] || doc.src, t = Date.parse(doc[k + "_at"] || doc.at || "");
+      return src !== "userscript" && src !== "statusline" && (isNaN(t) || (Date.now() - t) / 3600000 > maxH);
+    };
+    // a hint on every bar (right on hover): the figure, reset time, where the figure is from and how long ago
+    const mini = (name, label, doc, k, maxH, reset) => {
+      const p = Math.max(0, Math.min(100, Number(doc[k]) || 0)), stale = oldManual(doc, k, maxH);
+      const fill = h("span", { class: "fill" + (p >= 85 ? " crit" : p >= 60 ? " hi" : "") }); fill.style.width = p + "%";
+      fill.style.display = "block";
+      const at = doc[k + "_at"] || doc.at, src = doc[k + "_src"] || doc.src;
+      const r = reset ? resetTxt(reset[0], at, true, reset[1]) : "";
+      const tip = [name + " · " + label + ": " + p + " %",
+        t("s211") + (r || t("s210")) + (reset && reset[2] ? " (" + reset[2] + ")" : ""),
+        cap(qsrc(src)) + (at ? ", " + agoText(at) : "") + (stale ? t("s206") : "")].join("\n");
+      return h("span", { class: "hq-b" + (stale ? " qstale" : ""), "data-tip": tip }, label + " ", h("span", { class: "track" }, fill), " " + p + " %");
+    };
+    const group = (name, doc, wins, maxH) => {
+      const g = h("span", { class: "hq-g" }, h("span", { class: "hq-n", text: name }));
+      if (!doc || !wins.some(([k]) => doc[k] != null)) {
+        g.append(h("span", { class: "hq-x", text: doc && qoff(doc) ? t("s214") : doc && qbad(doc) ? t("s213") : t("s212") }));
+        return g;
+      }
+      for (const [k, lab, reset] of wins) if (doc[k] != null) g.append(mini(name, lab, doc, k, maxH, reset));
+      return g;
+    };
+    const m = mx || {}, o = oq || {}, q = mq || {};
+    box.append(
+      group("Claude", mx, [["daily", t("s113"), [m.daily_resets, !!m.daily_resets_approx]],
+        ["weekly", t("s112"), [m.weekly_resets, !!m.weekly_resets_approx]],
+        ["fable_weekly", "Fable", [m.weekly_resets, !!m.weekly_resets_approx, t("s215")]]], 6),
+      group("Devin", oq, [["daily", t("s205"), [o.daily_reset || q.daily_reset, !!(o.daily_reset && o.daily_reset_approx)]],
+        ["weekly", t("s112"), [o.weekly_reset || q.weekly_reset, !!(o.weekly_reset && o.weekly_reset_approx)]]], 24));
+  }
+
+  // "Coordinator brief": the latest brief of each project; BRIEF_STEP visible, further — "2 more ▾"
+  const BRIEF_STEP = 2;
+  let briefShown = BRIEF_STEP;
+  function renderBriefs() {
+    const br = $("brief"); br.replaceChildren(h("h2", { text: t("s216") }));
+    // Full width: the latest brief of each project in its own cell, newest first; earlier briefs under "Earlier"
+    const allBriefs = vis(st.briefs);
+    if (allBriefs.length) {
+      const seenP = new Set(), topB = [], olderB = [];
+      for (const b of allBriefs) { const p = projOf(b.id); if (seenP.has(p)) olderB.push(b); else { seenP.add(p); topB.push(b); } }
+      const briefItem = (b, latest) => {
+        const item = h("div", { class: "b-item" + (latest ? " latest" : "") });
+        item.append(h("div", { class: "b-head" },
+          badge(b.id),   // whose brief: the project coordinator by the id letter
+          h("span", { class: "b-title", text: b.title || "" }),
+          b.verdict ? h("span", { class: "b-v " + (b.tone || "") + (b.verdict.length > 40 ? " long" : ""), text: b.verdict }) : null,   // a long verdict — as a row, not a "pill"
+          h("span", { class: "hint", text: b.ts ? fmt(b.ts) : "" })));
+        if (b.points && b.points.length) {
+          const ul = h("ul"); for (const p of b.points) ul.append(h("li", null, pathify(p))); item.append(ul);
+          // collapsed by height until expanded; only the one whose text really does not fit keeps the button (checked after insertion)
+          if (!briefOpen.has(b.id)) item.classList.add("clamp");
+          const more = h("button", { class: "b-more", type: "button", hidden: "", text: briefOpen.has(b.id) ? t("s218") : t("s217") });
+          more.addEventListener("click", () => {
+            const open = !briefOpen.has(b.id);
+            if (open) briefOpen.add(b.id); else briefOpen.delete(b.id);
+            saveBriefOpen();
+            item.classList.toggle("clamp", !open);
+            more.textContent = open ? t("s218") : t("s217");
+            more.setAttribute("aria-expanded", open ? "true" : "false");
+          });
+          more.setAttribute("aria-expanded", briefOpen.has(b.id) ? "true" : "false");
+          item.append(more);
+        }
+        if (b.next) item.append(h("div", { class: "b-next" }, h("b", { text: t("s219") }), pathify(b.next)));
+        if (b.ask) item.append(h("div", { class: "b-ask" }, pathify(b.ask)));
+        return item;
+      };
+      const list = h("div", { class: "b-list" });
+      const shown = topB.slice(0, briefShown);
+      for (const b of shown) list.append(briefItem(b, true));
+      br.append(list);
+      // by default — two briefs; "2 more ▾" opens the next two, "Collapse ▴" — back to two (until page reload)
+      if (topB.length > BRIEF_STEP) {
+        const bar = h("div", { class: "b-pager" });
+        const rest = topB.length - shown.length;
+        if (rest > 0) {
+          const more = h("button", { class: "b-more", type: "button", text: t("s220") + Math.min(BRIEF_STEP, rest) + " ▾" });
+          more.addEventListener("click", () => { briefShown += BRIEF_STEP; renderBriefs(); });
+          bar.append(more);
+        }
+        if (briefShown > BRIEF_STEP) {
+          const less = h("button", { class: "b-more", type: "button", text: t("s218") });
+          less.addEventListener("click", () => { briefShown = BRIEF_STEP; renderBriefs(); $("brief").scrollIntoView({ block: "nearest" }); });
+          bar.append(less);
+        }
+        bar.append(h("span", { class: "hint", text: t("s222") + shown.length + t("s221") + topB.length }));
+        br.append(bar);
+      }
+      if (olderB.length) {
+        const ol = h("div", { class: "b-list" });
+        for (const b of olderB) ol.append(briefItem(b, false));
+        const det = keepOpen(h("details", { class: "b-older" }, h("summary", { text: t("s223") + olderB.length })), "briefs-older");
+        det.append(ol);
+        br.append(det);
+      }
+      // "Show all" — only on a brief that does not fit; an expanded one always has "Collapse".
+      // Hidden ones (under the closed "Earlier") are measured when opened.
+      const fitCheck = () => {
+        for (const it of br.querySelectorAll(".b-item")) {
+          const ul = it.querySelector(":scope > ul"), more = it.querySelector(":scope > .b-more");
+          if (!ul || !more || !it.offsetParent || it.dataset.fit) continue;
+          it.dataset.fit = "1";
+          const over = it.classList.contains("clamp") ? ul.scrollHeight > ul.clientHeight + 4 : true;
+          more.hidden = !over;
+          if (!over) it.classList.remove("clamp");
+        }
+      };
+      briefsFit = fitCheck;
+      requestAnimationFrame(fitCheck);
+      const older = br.querySelector("details.b-older");
+      if (older) older.addEventListener("toggle", () => { if (older.open) requestAnimationFrame(fitCheck); });
+    } else br.append(h("p", { class: "hint", text: t("s224") }));
+    if (typeof applyFolds === "function") applyFolds();   // the heading recreated — bring back the ▾ of the fold
+  }
+
+  function renderLower() {
+    const m = st.meta || {};
+    const qb = $("quota-bars"); qb.replaceChildren();
+    const mq = m.quota || {}, oq = st.quota;
+    if (oq && (oq.daily != null || oq.weekly != null)) {
+      // a bar — only on a window with a number (as with Claude below): Number(undefined)||0 would draw an invented "0 %"
+      if (oq.daily != null) qb.append(bar(t("s225"), oq.daily, resetNode(oq.daily_reset || mq.daily_reset, oq.daily_at || oq.at, true, !!(oq.daily_reset && oq.daily_reset_approx))));
+      if (oq.weekly != null) qb.append(bar(t("s226"), oq.weekly, resetNode(oq.weekly_reset || mq.weekly_reset, oq.weekly_at || oq.at, true, !!(oq.weekly_reset && oq.weekly_reset_approx))));
+      if (mq.hint) qb.append(h("p", { class: "hint", text: mq.hint }));
+    } else if (oq && qoff(oq)) qb.append(offBar(t("s214")));
+    else if (oq && qbad(oq)) qb.append(offBar(t("s227")));
+    else qb.append(h("p", { class: "hint", text: t("s228") }));
+    if (oq) { const l = qline(oq, ["daily", "weekly"], 24); if (l) qb.append(l); }
+
+    const mb = $("max-bars"); mb.replaceChildren();
+    const mx = st.max, mr = m.max || {};
+    if (mx && (mx.daily != null || mx.weekly != null || mx.fable_weekly != null)) {
+      // reset time — from the status line or the script (quota-max.*_resets); the manual caption of meta/board.max is not taken.
+      // data-reset: a past window is recalculated in place by the minute tick, without redrawing the card
+      if (mx.daily != null) mb.append(bar(t("s113"), mx.daily, resetNode(mx.daily_resets, mx.daily_at || mx.at, false, !!mx.daily_resets_approx)));
+      if (mx.weekly != null) mb.append(bar(t("s226"), mx.weekly, resetNode(mx.weekly_resets, mx.weekly_at || mx.at, false, !!mx.weekly_resets_approx)));
+      if (mx.fable_weekly != null) mb.append(bar("Fable", mx.fable_weekly, resetNode(mx.weekly_resets, mx.fable_weekly_at || mx.at, false, !!mx.weekly_resets_approx)));   // the Fable weekly limit resets together with the week
+    } else if (mx && qoff(mx)) mb.append(offBar(t("s214")));
+    else if (mx && qbad(mx)) mb.append(offBar(t("s227")));
+    else mb.append(h("p", { class: "hint", text: t("s228") }));
+    // each window has its own source and age; manual entry older than the window (Claude — 6 h, Devin — a day) is highlighted
+    if (mx) { const l = qline(mx, ["daily", "weekly", "fable_weekly"], 6, { daily: t("s113") }); if (l) mb.append(l); }
+    renderHeadQuota(mx, oq, mq);
+    $("quota-at").textContent = t("s229");
+
+    // "Infrastructure" and "Coming up" — meta/board fields the coordinator writes manually; empty panels are hidden
+    const inf = $("infra"); inf.replaceChildren(h("h2", { text: t("s230") })); inf.hidden = !m.infra;
+    if (m.infra) {
+      inf.append(h("div", { class: "sname", text: m.infra.title || "" }));
+      const steps = h("div", { class: "steps" });
+      for (const s of (m.infra.steps || [])) steps.append(h("span", { class: "step s-" + (s.s || "wait"), text: (SYM[s.s] || "○") + " " + (s.t || "") }));
+      inf.append(steps);
+      if (m.infra.note) inf.append(h("p", { class: "hint", text: m.infra.note }));
+    } else inf.append(h("p", { class: "hint", text: t("s228") }));
+
+    const up = $("upcoming"); up.replaceChildren(h("h2", { text: t("s231") })); up.hidden = !(m.upcoming && m.upcoming.length);
+    if (m.upcoming && m.upcoming.length) {
+      const ul = h("ul", { class: "up" });
+      for (const u of m.upcoming) ul.append(h("li", null, h("span", { class: "w", text: u.when || "" }), h("span", { text: u.what || "" })));
+      up.append(ul);
+    } else up.append(h("p", { class: "hint", text: t("s228") }));
+
+    const ml = $("mail");
+    const coord = coordVis();
+    ml.hidden = !coord;
+    if (coord) {
+      ml.replaceChildren(h("h2", { text: t("s232") }));
+      const ul = h("ul", { class: "mail" });
+      for (const c of coord) {
+        if (!c.mark) { if (c.files) ul.append(h("li", null, h("span", null, h("span", { class: "p", text: c.project }), h("span", { class: "m", text: " · " + plural("p_mail_files", c.files) })), h("span", { class: "m", text: t("s233").replace("%s", c.project) }))); continue; }
+        if (!c.count) { ul.append(h("li", null, h("span", null, h("span", { class: "p", text: c.project }), h("span", { class: "m", text: t("s235") + c.mark + ")" })))); continue; }
+        ul.append(h("li", null, h("span", null, h("span", { class: "p", text: c.project }), " ", h("span", { class: "n", text: String(c.count) }), h("span", { class: "m", text: t("s236") + c.mark })),
+          h("span", { class: "f" }, ...c.unread.flatMap((n, k) => {
+            const P = st.paths || {}, sep = P.sep || "\\";
+            const full = P.coord ? P.coord.replace(/[\\\/]+$/, "") + sep + "to-" + c.project + sep + n : fullPath("coord/to-" + c.project + "/" + n);
+            return (k ? [document.createTextNode("\n")] : []).concat([pathEl(n, full)]);
+          }))));
+      }
+      ml.append(ul, h("p", { class: "hint", text: t("s237") }));
+    }
+
+    const sg = $("signals"); sg.replaceChildren(h("h2", { text: t("s238") }));
+    if (st.signals.length) {
+      const ul = h("ul", { class: "sig" });
+      // a signal row (owner 25.11): time | session; below — the outcome; below — the file, a click copies the full path
+      for (const s of st.signals.slice(0, 10)) {
+        const who = st.agents.find(a => a.signal_file === s.name) || st.agents.find(a => a.signal && sigMatch(s.name, a.signal))
+          || st.agents.find(a => (a.sig_seen || []).some(x => String((x && x.k) || "").startsWith(s.name + "|")));   // and the already worked-through ones (session in the archive)
+        const file = h("span", { class: "f" }, s.path ? pathEl(s.name, s.path) : s.name);
+        ul.append(h("li", null, h("span", { class: "w", text: hm(s.at) }),
+          h("div", { class: "sig-body" },
+            who ? h("div", { class: "sig-who" }, badge(who.id), h("span", { class: "aid", text: who.id }), who.name || "")
+                : h("div", { class: "sig-who" }, h("span", { class: "hint", text: t("s239") })),
+            h("div", null, s.status ? h("span", { class: "chip " + (SIG_TONE[s.status] || "idle"), text: s.status }) : h("span", { class: "hint", text: t("s240") })),
+            h("div", null, file))));
+      }
+      sg.append(ul, h("p", { class: "hint", text: t("s241") }));
+    } else sg.append(h("p", { class: "hint", text: t("s242") }));
+
+    renderBriefs();
+  }
+
+  function renderLog() {
+    const ol = $("log"); ol.replaceChildren();
+    const items = st.log.map(e => ({ at: e.ts ? hm(e.ts) : (e.at || ""), text: e.text, tone: e.tone })).concat(st.events).slice(0, 14);
+    if (!items.length) { ol.append(h("li", null, h("span", { class: "t", text: "—" }), h("span", { class: "mk" }), h("span", { class: "hint", text: loaded ? t("s244") : t("s243") }))); return; }
+    for (const e of items) ol.append(h("li", null, h("span", { class: "t", text: e.at || "" }), h("span", { class: "mk " + (e.tone || "info") }), h("span", null, pathify(logText(e.text || "")))));
+  }
+
+  // Header: when the data changed and when the page last talked to the server (polling — every 2 s)
+  function renderStamp() {
+    $("live").className = "live " + (online ? "on" : (loaded ? "off" : ""));
+    $("stamp").textContent = online ? (t("s247") + (st.updated ? fmt(st.updated) : "—") + t("s246") + (checkedAt ? hm(checkedAt.toISOString()) : "—")) : (loaded ? t("s032") : t("s245"));
+  }
+  function render() {
+    renderStamp();
+    renderProjects(); renderSummary(); renderAsks(); renderAgents(); renderStreams(); renderLower(); renderLog();
+    applyFolds();
+  }
+
+  const byOrder = (x, y) => (Number(x.order) || 0) - (Number(y.order) || 0);
+  const byTsDesc = (x, y) => String(y.ts || "").localeCompare(String(x.ts || ""));
+  const list = (c) => Object.keys(c || {}).map(id => Object.assign({ id }, c[id]));
+
+  async function refresh(force) {
+    if (inflight) { if (force) refreshAgain = true; return; }
+    inflight = true;
+    try {
+      if (!force && online) {
+        const v = await api("version");
+        checkedAt = new Date();
+        if (v.version === ver && (v.coord_rev || "") === coordRev && (v.sig_rev || "") === sigRev) {
+          renderStamp();
+          if (selHold && !selBlock()) renderDeferred();        // no new data — run the deferred redraw
+          return;
+        }
+      }
+      const s = await api("state");
+      ver = s.version; online = true; loaded = true; st.updated = s.updated; checkedAt = new Date(); sigRev = s.sig_rev || "";
+      const d = s.docs || {}, m = d.meta || {};
+      st.meta = m.board || null;
+      st.events = (m.events && m.events.items) || [];
+      st.quota = m.quota || null;
+      st.max = m["quota-max"] || null;
+      st.log = list(d.log).sort(byTsDesc).slice(0, 14);
+      st.briefs = list(d.briefs).sort(byTsDesc);     // all: a paused project is hidden at display; by the latest per project, the rest under "Earlier"
+      st.streams = list(d.streams).sort(byOrder);
+      st.asks = list(d.asks).map(a => Object.assign({}, a, { pastes: (a.pastes || []).map(cleanPaste) })).sort(byOrder);
+      st.agents = list(d.agents).sort(byOrder);
+      st.signals = s.signals || [];
+      st.archived = (s.archived_asks && typeof s.archived_asks === "object") ? s.archived_asks : {};
+      st.paths = s.paths || null;
+      st.coord = Array.isArray(s.coord) ? s.coord : null; coordRev = s.coord_rev || "";
+      syncQuotaVersions();
+      const il = s.inbox_last;
+      note(il && il.ok === false ? t("s248") + il.file + "): " + serverError(il.error || "") : "");
+      if (selBlock()) { renderStamp(); return; }                // text is selected — a redraw would reset it (H1)
+      selHold = 0;
+      renderQuotaCurrent(); renderKeeping();
+    } catch (e) {
+      if (online || !loaded) {
+        online = false; loaded = true;
+        note(t("u_server_offline"));
+        render();
+      } else if ($("note").hidden) note(t("u_server_offline"));
+    } finally {
+      inflight = false;
+      if (refreshAgain) { refreshAgain = false; refresh(true); }
+    }
+  }
+
+  $("hq").addEventListener("click", openQuota);
+  $("lang").addEventListener("click", () => setLang(lang === "en" ? "ru" : "en"));
+
+  applyStaticLang();
+  setupQuota(); render();
+  refresh(true);
+  setInterval(() => refresh(false), 2000);
+  setInterval(minuteTick, 30000);               // age and deadlines — point-wise in their nodes, cards are not recreated (H1)
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(true); });
+})();
+</script>
+</body>
+</html>

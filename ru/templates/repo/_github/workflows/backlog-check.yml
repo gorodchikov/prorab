@@ -1,0 +1,15 @@
+name: backlog
+on: pull_request
+jobs:
+  check:
+    if: "!contains(github.event.pull_request.labels.*.name, 'skip-backlog')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git diff --name-only "origin/$BASE_REF"...HEAD | grep -qx 'docs/backlog.md' \
+            || { echo "docs/backlog.md не обновлён (запись §N)"; exit 1; }
