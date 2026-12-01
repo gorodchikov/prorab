@@ -603,7 +603,7 @@ IMSG = {
         "coord_env": "Which environment is the coordinator? (recorded only; nothing is installed)",
         "exec_env": "Which environment is the executor? (recorded only; nothing is installed)",
         "feedback": "Share feedback", "yes": "yes", "no": "no", "unknown": "unknown",
-        "profile_head": "Project profile — questions only; no rule modules are installed (modules are 0.3.1).",
+        "profile_head": "Project profile — questions only; no rule modules are installed (modules come in a later version).",
         "eof": "interactive input ended before the setup was complete",
     },
     "ru": {
@@ -617,7 +617,7 @@ IMSG = {
         "coord_env": "Какая среда у координатора? (только записать; ничего не ставится)",
         "exec_env": "Какая среда у исполнителя? (только записать; ничего не ставится)",
         "feedback": "Делиться отзывами", "yes": "да", "no": "нет", "unknown": "не знаю",
-        "profile_head": "Профиль проекта — только вопросы; модули правил не ставятся (модули — 0.3.1).",
+        "profile_head": "Профиль проекта — только вопросы; модули правил не ставятся (модули — в следующих версиях).",
         "eof": "ввод первого запуска кончился до конца настройки",
     },
 }
@@ -1361,7 +1361,7 @@ def write_project_to_pult(url: str, letter: str, name: str, profile: Optional[di
 def profile_markdown(name: str, slug: str, lang: str, letter: str, repo: Optional[Path], public: bool, profile: dict) -> str:
     """The recorded first-run answers. Deliberately no rule modules: 0.3.0 only collects the profile."""
     lines = ["# %s — project profile" % name, "",
-             "First-run answers recorded by new-project.py. Questions only: no rule modules are installed in 0.3.0 (modules are 0.3.1).", "",
+             "First-run answers recorded by new-project.py. Questions only: no rule modules are installed yet (modules come in a later version).", "",
              "- Language: %s" % lang,
              "- Project letter: %s" % (letter or "—"),
              "- Working machine: %s" % profile.get("machine", ""),
